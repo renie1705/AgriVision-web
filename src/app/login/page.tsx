@@ -65,10 +65,19 @@ export default function LoginPage() {
       toast({ title: "Success", description: "You're logged in with Google!" });
       router.push('/');
     } catch (error: any) {
+        let description = error.message;
+        if (error.code === 'auth/operation-not-allowed') {
+            description = "Google Sign-In is not enabled for this project. Please enable it in the Firebase Console under Authentication > Sign-in method.";
+        } else if (error.code === 'auth/popup-blocked') {
+            description = "The Google Sign-In popup was blocked by your browser. Please allow popups for this site and try again.";
+        } else if (error.code === 'auth/cancelled-popup-request') {
+            description = "The Google Sign-In process was cancelled. Please try again.";
+        }
+       
       toast({
         variant: 'destructive',
         title: 'Google Sign-In Error',
-        description: error.message,
+        description: description,
       });
     } finally {
       setIsLoading(false);
