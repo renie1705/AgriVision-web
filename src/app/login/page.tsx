@@ -78,8 +78,10 @@ export default function LoginPage() {
             description = "The Google Sign-In popup was blocked by your browser. Please allow popups for this site and try again.";
         } else if (error.code === 'auth/cancelled-popup-request') {
             description = "The Google Sign-In process was cancelled. Please try again.";
-        } else if (error.code === 'auth/internal-error' && error.message.includes('auth/network-request-failed')) {
-            description = `The request to Google's servers failed. This is often because the domain 'localhost' is not authorized in your Google Cloud project for the API key being used. The key is: ${firebaseConfig.apiKey}. Please go to the Google Cloud Console and add 'localhost' and 'http://localhost:*/*' as authorized domains for this key.`;
+        } else if (error.code === 'auth/internal-error' || error.code === 'auth/requests-from-referer-are-blocked') {
+            const currentUrl = window.location.origin;
+            const link = `https://console.cloud.google.com/apis/credentials/key/${firebaseConfig.apiKey}?project=${firebaseConfig.projectId}`;
+            description = `Requests from this URL (${currentUrl}) are blocked by your API key settings. Please go to the Google Cloud Console and add this URL to the list of allowed referrers for the key: ${firebaseConfig.apiKey}. You can edit the key here: ${link}`;
         }
        
       setAuthError(description);
