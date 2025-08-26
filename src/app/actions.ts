@@ -2,6 +2,7 @@
 
 import { predictYield as predictYieldFlow, PredictYieldInput } from "@/ai/flows/yield-prediction";
 import { getPersonalizedInsights as getPersonalizedInsightsFlow, PersonalizedInsightsInput } from "@/ai/flows/personalized-insights";
+import { chat as chatFlow, ChatInput } from "@/ai/flows/chat";
 import { yieldPredictionSchema } from "@/lib/schemas";
 
 export async function predictYield(input: PredictYieldInput) {
@@ -19,4 +20,8 @@ export async function getPersonalizedInsights(input: PersonalizedInsightsInput) 
         throw new Error("Invalid input");
     }
     return await getPersonalizedInsightsFlow(parsedInput.data);
+}
+
+export async function chat(input: ChatInput) {
+    return await chatFlow(input);
 }

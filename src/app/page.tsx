@@ -4,6 +4,7 @@ import { YieldPrediction } from "@/components/yield-prediction";
 import { DataVisualization } from "@/components/data-visualization";
 import { PlantingCalendar } from "@/components/planting-calendar";
 import { MapViewLoader } from "@/components/map-view-loader";
+import { AiBot } from "@/components/ai-bot";
 
 
 export default function Home() {
@@ -33,6 +34,7 @@ export default function Home() {
           </div>
         </div>
       </main>
+      <AiBot />
     </div>
   );
 }

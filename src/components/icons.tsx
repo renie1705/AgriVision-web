@@ -13,6 +13,9 @@ import {
   Upload,
   Tractor,
   Loader2,
+  Bot,
+  MessageSquare,
+  Send,
   type LucideIcon,
 } from "lucide-react";
 
@@ -33,4 +36,7 @@ export const Icons = {
   chart: BarChartHorizontal,
   upload: Upload,
   spinner: Loader2,
+  bot: Bot,
+  message: MessageSquare,
+  send: Send,
 };
