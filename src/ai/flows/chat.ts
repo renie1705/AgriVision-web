@@ -28,11 +28,11 @@ Be friendly and conversational.
 export async function chat(input: ChatInput): Promise<ChatOutput> {
   const {history} = input;
 
-  const { output } = await ai.generate({
+  const response = await ai.generate({
     model: 'googleai/gemini-2.5-flash',
     prompt: AgAssistantPrompt,
     history: history,
   });
 
-  return output!.text;
+  return response.text;
 }
