@@ -1,0 +1,291 @@
+"use client";
+
+import { useState } from "react";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { z } from "zod";
+import { predictYield, getPersonalizedInsights } from "@/app/actions";
+import type { PredictYieldOutput } from "@/ai/flows/yield-prediction";
+import type { PersonalizedInsightsOutput } from "@/ai/flows/personalized-insights";
+import { yieldPredictionSchema } from "@/lib/schemas";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+  CardFooter,
+} from "@/components/ui/card";
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from "@/components/ui/form";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+import { Icons } from "@/components/icons";
+import { Separator } from "@/components/ui/separator";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { Skeleton } from "./ui/skeleton";
+
+type FormData = z.infer<typeof yieldPredictionSchema>;
+
+export function YieldPrediction() {
+  const [prediction, setPrediction] = useState<PredictYieldOutput | null>(null);
+  const [insights, setInsights] = useState<PersonalizedInsightsOutput | null>(
+    null
+  );
+  const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const form = useForm<FormData>({
+    resolver: zodResolver(yieldPredictionSchema),
+    defaultValues: {
+      cropType: "Corn",
+      soilPh: 6.5,
+      soilNitrogen: 120,
+      soilPhosphorus: 50,
+      soilPotassium: 150,
+      soilMoisture: 60,
+      weatherTemperature: 25,
+      weatherRainfall: 500,
+      weatherHumidity: 70,
+      weatherWindSpeed: 10,
+      historicalCropYield: 4.0,
+    },
+  });
+
+  const onSubmit = async (data: FormData) => {
+    setIsLoading(true);
+    setError(null);
+    setPrediction(null);
+    setInsights(null);
+
+    try {
+      const [predictionResult, insightsResult] = await Promise.all([
+        predictYield(data),
+        getPersonalizedInsights(data),
+      ]);
+      setPrediction(predictionResult);
+      setInsights(insightsResult);
+    } catch (err) {
+      setError("Failed to get predictions. Please try again.");
+      console.error(err);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const ResultSkeleton = () => (
+    <div className="space-y-6">
+      <div className="space-y-2">
+        <Skeleton className="h-8 w-1/2" />
+        <Skeleton className="h-6 w-3/4" />
+      </div>
+      <Separator />
+      <div className="space-y-4">
+        <div className="space-y-2">
+            <Skeleton className="h-6 w-1/4" />
+            <Skeleton className="h-4 w-full" />
+        </div>
+        <div className="space-y-2">
+            <Skeleton className="h-6 w-1/4" />
+            <Skeleton className="h-4 w-full" />
+        </div>
+        <div className="space-y-2">
+            <Skeleton className="h-6 w-1/4" />
+            <Skeleton className="h-4 w-full" />
+        </div>
+        <div className="space-y-2">
+            <Skeleton className="h-6 w-1/4" />
+            <Skeleton className="h-4 w-full" />
+        </div>
+      </div>
+    </div>
+  );
+
+  return (
+    <Card className="h-full">
+      <CardHeader>
+        <CardTitle className="font-headline text-2xl flex items-center gap-2">
+          <Icons.chart /> Yield Prediction & Insights
+        </CardTitle>
+        <CardDescription>
+          Enter your farm's data to predict crop yield and receive personalized
+          recommendations. You can also upload a CSV to pre-fill the form.
+        </CardDescription>
+      </CardHeader>
+      <CardContent>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+          <div>
+            <Form {...form}>
+              <form
+                onSubmit={form.handleSubmit(onSubmit)}
+                className="space-y-4"
+              >
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <FormField
+                    control={form.control}
+                    name="cropType"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Crop Type</FormLabel>
+                        <FormControl>
+                          <Input {...field} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <FormField
+                    control={form.control}
+                    name="historicalCropYield"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Historical Yield (t/ha)</FormLabel>
+                        <FormControl>
+                          <Input type="number" step="0.1" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                </div>
+                
+                <h3 className="font-headline text-lg pt-2">Soil Features</h3>
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
+                    {Object.keys(yieldPredictionSchema.shape).map(key => {
+                        if (key.startsWith('soil')) {
+                            return (
+                                <FormField
+                                    control={form.control}
+                                    name={key as keyof FormData}
+                                    key={key}
+                                    render={({ field }) => (
+                                    <FormItem>
+                                        <FormLabel className="text-xs capitalize">{key.replace('soil', '')} {key.includes('Ph') ? '' : key.includes('Moisture') ? '(%)' : ''}</FormLabel>
+                                        <FormControl>
+                                        <Input type="number" {...field} />
+                                        </FormControl>
+                                    </FormItem>
+                                    )}
+                                />
+                            )
+                        }
+                        return null;
+                    })}
+                </div>
+                
+                <h3 className="font-headline text-lg pt-2">Weather Features</h3>
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+                    {Object.keys(yieldPredictionSchema.shape).map(key => {
+                        if (key.startsWith('weather')) {
+                            return (
+                                <FormField
+                                    control={form.control}
+                                    name={key as keyof FormData}
+                                    key={key}
+                                    render={({ field }) => (
+                                    <FormItem>
+                                        <FormLabel className="text-xs capitalize">{key.replace('weather', '')}</FormLabel>
+                                        <FormControl>
+                                        <Input type="number" {...field} />
+                                        </FormControl>
+                                    </FormItem>
+                                    )}
+                                />
+                            )
+                        }
+                        return null;
+                    })}
+                </div>
+
+                <div className="flex flex-wrap gap-4 pt-4">
+                    <Button type="submit" disabled={isLoading} className="bg-primary hover:bg-primary/90">
+                        {isLoading ? (
+                            <>
+                            <Icons.spinner className="mr-2 h-4 w-4 animate-spin" />
+                            Analyzing...
+                            </>
+                        ) : (
+                            <>
+                            <Icons.sprout className="mr-2 h-4 w-4" /> Get Predictions
+                            </>
+                        )}
+                    </Button>
+                    <Button type="button" variant="outline" disabled>
+                        <Icons.upload className="mr-2 h-4 w-4" /> Upload CSV
+                    </Button>
+                </div>
+              </form>
+            </Form>
+          </div>
+          <div className="border-l border-border pl-8">
+            <h3 className="font-headline text-xl mb-4">Results</h3>
+            {isLoading && <ResultSkeleton />}
+            {error && (
+              <Alert variant="destructive">
+                <AlertTitle>Error</AlertTitle>
+                <AlertDescription>{error}</AlertDescription>
+              </Alert>
+            )}
+            {!isLoading && !error && !prediction && !insights && (
+                <div className="text-center text-muted-foreground py-16">
+                    <Icons.leaf className="mx-auto h-12 w-12" />
+                    <p className="mt-4">Your prediction results will appear here.</p>
+                </div>
+            )}
+            {prediction && insights && (
+              <div className="space-y-6">
+                 <div>
+                  <h4 className="font-headline text-primary text-lg">Predicted Yield</h4>
+                  <p className="text-3xl font-bold text-foreground">
+                    {prediction.predictedCropYield.toFixed(2)} t/ha
+                  </p>
+                  <p className="text-sm text-muted-foreground">{prediction.recommendations}</p>
+                </div>
+                <Separator />
+                <div>
+                   <h4 className="font-headline text-primary text-lg">Personalized Insights</h4>
+                    <div className="space-y-4 mt-2">
+                        <div className="flex items-start gap-4">
+                            <Icons.sprout className="h-5 w-5 text-accent flex-shrink-0 mt-1" />
+                            <div>
+                                <h5 className="font-bold">Crop Choice</h5>
+                                <p className="text-sm text-muted-foreground">{insights.cropRecommendation}</p>
+                            </div>
+                        </div>
+                        <div className="flex items-start gap-4">
+                            <Icons.rain className="h-5 w-5 text-accent flex-shrink-0 mt-1" />
+                            <div>
+                                <h5 className="font-bold">Irrigation Plan</h5>
+                                <p className="text-sm text-muted-foreground">{insights.irrigationPlan}</p>
+                            </div>
+                        </div>
+                        <div className="flex items-start gap-4">
+                            <Icons.testTube className="h-5 w-5 text-accent flex-shrink-0 mt-1" />
+                            <div>
+                                <h5 className="font-bold">Fertilizer Use</h5>
+                                <p className="text-sm text-muted-foreground">{insights.fertilizerUse}</p>
+                            </div>
+                        </div>
+                         <div className="flex items-start gap-4">
+                            <Icons.calendar className="h-5 w-5 text-accent flex-shrink-0 mt-1" />
+                            <div>
+                                <h5 className="font-bold">Sowing Time</h5>
+                                <p className="text-sm text-muted-foreground">{insights.sowingTime}</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+      </CardContent>
+    </Card>
+  );
+}
