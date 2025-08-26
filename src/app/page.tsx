@@ -2,13 +2,8 @@ import { Header } from "@/components/header";
 import { OverviewCards } from "@/components/overview-cards";
 import { YieldPrediction } from "@/components/yield-prediction";
 import { DataVisualization } from "@/components/data-visualization";
-import dynamic from "next/dynamic";
 import { PlantingCalendar } from "@/components/planting-calendar";
-
-const MapView = dynamic(() => import("@/components/map-view").then(mod => mod.MapView), {
-  ssr: false,
-  loading: () => <div className="h-[480px] w-full rounded-lg bg-muted animate-pulse" />,
-});
+import { MapViewLoader } from "@/components/map-view-loader";
 
 
 export default function Home() {
@@ -29,7 +24,7 @@ export default function Home() {
             </div>
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
               <div className="lg:col-span-2">
-                <MapView />
+                <MapViewLoader />
               </div>
               <div>
                 <PlantingCalendar />
