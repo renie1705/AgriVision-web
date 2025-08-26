@@ -3,7 +3,7 @@ import { initializeApp, getApps, getApp } from "firebase/app";
 import { getAuth } from "firebase/auth";
 
 export const firebaseConfig = {
-  apiKey: "AIzaSyANhUmSLzX4QmMEepGkSmVzCtbVh3ciNtw",
+  apiKey: "AIzaSyAz_eJwxkoRXEhN8cwZbHf3wkANCRFLD5M",
   authDomain: "agrivision-y94ga.firebaseapp.com",
   projectId: "agrivision-y94ga",
   storageBucket: "agrivision-y94ga.firebasestorage.app",
