@@ -3,7 +3,7 @@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { ChartContainer, ChartTooltip, ChartTooltipContent } from "@/components/ui/chart";
 import { Icons } from "@/components/icons";
-import { Bar, BarChart, CartesianGrid, Line, LineChart, Pie, PieChart, XAxis, YAxis, Tooltip, Legend } from "recharts";
+import { Bar, BarChart, CartesianGrid, Line, LineChart, Pie, PieChart, XAxis, YAxis, Legend } from "recharts";
 
 const yieldData = [
   { year: "2019", yield: 3.5 },
@@ -38,7 +38,7 @@ export function DataVisualization() {
               <CartesianGrid strokeDasharray="3 3" />
               <XAxis dataKey="year" />
               <YAxis />
-              <Tooltip
+              <ChartTooltip
                 content={<ChartTooltipContent indicator="line" />}
               />
               <Legend />
@@ -53,7 +53,7 @@ export function DataVisualization() {
                     <CartesianGrid strokeDasharray="3 3" />
                     <XAxis type="number" />
                     <YAxis dataKey="name" type="category" width={80} />
-                    <Tooltip
+                    <ChartTooltip
                         content={<ChartTooltipContent indicator="dot" />}
                     />
                     <Bar dataKey="value" layout="vertical" radius={4} />
