@@ -45,7 +45,7 @@ export default function LoginPage() {
         await signInWithEmailAndPassword(auth, email, password);
         toast({ title: 'Success', description: "You're logged in!" });
       }
-      router.push('/');
+      router.push('/dashboard');
     } catch (error: any) {
       toast({
         variant: 'destructive',
@@ -63,7 +63,7 @@ export default function LoginPage() {
     try {
       await signInWithPopup(auth, provider);
       toast({ title: "Success", description: "You're logged in with Google!" });
-      router.push('/');
+      router.push('/dashboard');
     } catch (error: any) {
         let description = error.message;
         if (error.code === 'auth/operation-not-allowed') {
