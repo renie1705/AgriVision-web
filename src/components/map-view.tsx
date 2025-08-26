@@ -23,11 +23,20 @@ export function MapView() {
 
   useEffect(() => {
     if (mapRef.current && !mapInstanceRef.current) {
-        mapInstanceRef.current = L.map(mapRef.current!).setView([34.0522, -118.2437], 10);
+        mapInstanceRef.current = L.map(mapRef.current!).setView([21.1458, 79.0882], 5);
 
         L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
             attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
         }).addTo(mapInstanceRef.current);
+
+        // Add markers for Indian regions
+        L.marker([30.7333, 76.7794]).addTo(mapInstanceRef.current)
+            .bindPopup('<b>Punjab</b><br>High Yield Forecast.').openPopup();
+        L.marker([19.0760, 72.8777]).addTo(mapInstanceRef.current)
+            .bindPopup('<b>Maharashtra</b><br>Pest Alert: Bollworm reported.');
+        L.marker([26.9124, 75.7873]).addTo(mapInstanceRef.current)
+            .bindPopup('<b>Rajasthan</b><br>Water levels are critically low.');
+
     }
 
     return () => {
@@ -45,30 +54,12 @@ export function MapView() {
           <Icons.map /> Regional Insights
         </CardTitle>
         <CardDescription>
-          Aggregated crop health and yield predictions by region.
+          Aggregated crop health and yield predictions across India.
         </CardDescription>
       </CardHeader>
       <CardContent>
         <div className="relative w-full h-[400px] rounded-lg overflow-hidden bg-muted">
           <div ref={mapRef} className="h-full w-full" />
-          <div className="absolute top-1/4 left-1/4 z-10">
-            <div className="relative">
-              <div className="absolute -inset-2 bg-primary/50 rounded-full animate-ping"></div>
-              <Badge variant="default" className="relative bg-primary text-primary-foreground">Region A: High Yield</Badge>
-            </div>
-          </div>
-           <div className="absolute top-1/2 left-3/4 z-10">
-            <div className="relative">
-              <div className="absolute -inset-2 bg-destructive/50 rounded-full animate-ping delay-500"></div>
-              <Badge variant="destructive" className="relative">Region B: Pest Alert</Badge>
-            </div>
-          </div>
-           <div className="absolute bottom-1/4 left-1/2 z-10">
-            <div className="relative">
-                <div className="absolute -inset-2 bg-accent/50 rounded-full animate-ping delay-1000"></div>
-                <Badge className="relative bg-accent text-accent-foreground">Region C: Needs Water</Badge>
-            </div>
-          </div>
         </div>
       </CardContent>
     </Card>
