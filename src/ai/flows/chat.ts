@@ -26,8 +26,6 @@ Be friendly and conversational.
 `;
 
 export async function chat(input: ChatInput): Promise<ChatOutput> {
-  'use server';
-  
   const {history} = input;
 
   const { output } = await ai.generate({
