@@ -2,7 +2,7 @@
 import { initializeApp, getApps, getApp } from "firebase/app";
 import { getAuth } from "firebase/auth";
 
-const firebaseConfig = {
+export const firebaseConfig = {
   apiKey: "AIzaSyANhUmSLzX4QmMEepGkSmVzCtbVh3ciNtw",
   authDomain: "agrivision-y94ga.firebaseapp.com",
   projectId: "agrivision-y94ga",

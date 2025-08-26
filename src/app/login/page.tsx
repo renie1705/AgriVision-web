@@ -9,7 +9,7 @@ import {
   GoogleAuthProvider,
   signInWithPopup,
 } from 'firebase/auth';
-import { auth } from '@/lib/firebase';
+import { auth, firebaseConfig } from '@/lib/firebase';
 import { Button } from '@/components/ui/button';
 import {
   Card,
@@ -25,18 +25,21 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 
 export default function LoginPage() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [isSigningUp, setIsSigningUp] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
+  const [authError, setAuthError] = useState<string | null>(null);
   const router = useRouter();
   const { toast } = useToast();
 
   const handleAuth = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsLoading(true);
+    setAuthError(null);
     try {
       if (isSigningUp) {
         await createUserWithEmailAndPassword(auth, email, password);
@@ -47,6 +50,7 @@ export default function LoginPage() {
       }
       router.push('/dashboard');
     } catch (error: any) {
+      setAuthError(error.message);
       toast({
         variant: 'destructive',
         title: 'Authentication Error',
@@ -59,6 +63,7 @@ export default function LoginPage() {
   
   const handleGoogleSignIn = async () => {
     setIsLoading(true);
+    setAuthError(null);
     const provider = new GoogleAuthProvider();
     provider.setCustomParameters({ prompt: 'select_account' });
     try {
@@ -73,13 +78,11 @@ export default function LoginPage() {
             description = "The Google Sign-In popup was blocked by your browser. Please allow popups for this site and try again.";
         } else if (error.code === 'auth/cancelled-popup-request') {
             description = "The Google Sign-In process was cancelled. Please try again.";
+        } else if (error.code === 'auth/internal-error' && error.message.includes('auth/network-request-failed')) {
+            description = `The request to Google's servers failed. This is often because the domain 'localhost' is not authorized in your Google Cloud project for the API key being used. The key is: ${firebaseConfig.apiKey}. Please go to the Google Cloud Console and add 'localhost' and 'http://localhost:*/*' as authorized domains for this key.`;
         }
        
-      toast({
-        variant: 'destructive',
-        title: 'Google Sign-In Error',
-        description: description,
-      });
+      setAuthError(description);
     } finally {
       setIsLoading(false);
     }
@@ -104,6 +107,12 @@ export default function LoginPage() {
               Enter your email below to {isSigningUp ? 'create your account' : 'login to your account'}
             </p>
           </div>
+          {authError && (
+             <Alert variant="destructive">
+              <AlertTitle>Authentication Error</AlertTitle>
+              <AlertDescription>{authError}</AlertDescription>
+            </Alert>
+          )}
           <form onSubmit={handleAuth} className="grid gap-4">
             <div className="grid gap-2">
               <Label htmlFor="email">Email</Label>
@@ -154,12 +163,12 @@ export default function LoginPage() {
             </div>
           </div>
            <Button variant="outline" className="w-full" onClick={handleGoogleSignIn} disabled={isLoading}>
-              {isLoading ? <Icons.spinner className="animate-spin mr-2" /> : <Icons.google className="mr-2 h-4 w-4" />}
+              {isLoading && !authError ? <Icons.spinner className="animate-spin mr-2" /> : <Icons.google className="mr-2 h-4 w-4" />}
                Google
             </Button>
           <div className="mt-4 text-center text-sm">
             {isSigningUp ? 'Already have an account?' : "Don't have an account?"}{' '}
-            <Button variant="link" className="p-0" onClick={() => setIsSigningUp(!isSigningUp)}>
+            <Button variant="link" className="p-0" onClick={() => { setIsSigningUp(!isSigningUp); setAuthError(null); }}>
                 {isSigningUp ? 'Log in' : 'Sign up'}
             </Button>
           </div>
