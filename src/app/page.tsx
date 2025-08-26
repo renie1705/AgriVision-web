@@ -5,6 +5,7 @@ import { DataVisualization } from "@/components/data-visualization";
 import { PlantingCalendar } from "@/components/planting-calendar";
 import { MapViewLoader } from "@/components/map-view-loader";
 import { AiBot } from "@/components/ai-bot";
+import { WeatherPrediction } from "@/components/weather-prediction";
 
 
 export default function Home() {
@@ -21,6 +22,7 @@ export default function Home() {
               </div>
               <div className="space-y-8">
                 <DataVisualization />
+                <WeatherPrediction />
               </div>
             </div>
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
