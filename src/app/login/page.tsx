@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState, useEffect } from 'react';
@@ -33,14 +32,13 @@ export default function LoginPage() {
   const [password, setPassword] = useState('');
   const [isSigningUp, setIsSigningUp] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
-  const [isGoogleLoading, setIsGoogleLoading] = useState(false);
+  const [isGoogleLoading, setIsGoogleLoading] = useState(true); // Start loading immediately for redirect check
   const [authError, setAuthError] = useState<string | null>(null);
   const router = useRouter();
   const { toast } = useToast();
   
   useEffect(() => {
     const handleRedirectResult = async () => {
-      setIsGoogleLoading(true);
       try {
         const result = await getRedirectResult(auth);
         if (result) {
@@ -49,8 +47,14 @@ export default function LoginPage() {
         }
       } catch (error: any) {
         let description = error.message;
-        if (error.code === 'auth/operation-not-allowed') {
+        if (error.code === 'auth/unauthorized-domain') {
+            const currentDomain = window.location.hostname;
+            const firebaseConsoleUrl = `https://console.firebase.google.com/u/0/project/${firebaseConfig.projectId}/authentication/settings`;
+            description = `The domain (${currentDomain}) is not authorized to perform this operation. Please go to your Firebase Console and add it to the list of authorized domains. You can do that here: ${firebaseConsoleUrl}`;
+        } else if (error.code === 'auth/operation-not-allowed') {
             description = "Google Sign-In is not enabled for this project. Please enable it in the Firebase Console under Authentication > Sign-in method.";
+        } else if (error.code === 'auth/popup-blocked') {
+            description = "The sign-in pop-up was blocked by your browser. Please allow pop-ups for this site and try again.";
         } else if (error.code === 'auth/internal-error' || error.code === 'auth/requests-from-referer-are-blocked') {
             const currentUrl = window.location.origin;
             const link = `https://console.cloud.google.com/apis/credentials/key/${firebaseConfig.apiKey}?project=${firebaseConfig.projectId}`;
