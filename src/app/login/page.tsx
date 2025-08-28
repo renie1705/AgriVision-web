@@ -55,10 +55,10 @@ export default function LoginPage() {
             description = "Google Sign-In is not enabled for this project. Please enable it in the Firebase Console under Authentication > Sign-in method.";
         } else if (error.code === 'auth/popup-blocked') {
             description = "The sign-in pop-up was blocked by your browser. Please allow pop-ups for this site and try again.";
-        } else if (error.code === 'auth/internal-error' || error.code === 'auth/requests-from-referer-are-blocked') {
+        } else if (error.code === 'auth/internal-error' || error.code === 'auth/requests-from-referer-are-blocked' || (error.message && error.message.includes('auth/requests-from-referer'))) {
             const currentUrl = window.location.origin;
             const link = `https://console.cloud.google.com/apis/credentials/key/${firebaseConfig.apiKey}?project=${firebaseConfig.projectId}`;
-            description = `Requests from this URL (${currentUrl}) are blocked by your API key settings. Please go to the <a href="${link}" target="_blank" rel="noopener noreferrer" class="underline">Google Cloud Console</a> and add this URL to the list of allowed referrers for the key: ${firebaseConfig.apiKey}.`;
+            description = `Requests from the URL <strong>(${currentUrl})</strong> are being blocked. <br/><br/>To fix this, you must add this URL to the list of allowed referrers for your API key in the Google Cloud Console. <br/><br/><strong>API Key:</strong> ${firebaseConfig.apiKey} <br/><br/><a href="${link}" target="_blank" rel="noopener noreferrer" class="underline font-bold">Click here to go to the correct settings page and add the URL.</a>`;
         }
         setAuthError(description);
       } finally {
