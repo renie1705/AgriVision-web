@@ -74,8 +74,8 @@ export default function LoginPage() {
         let description = error.message;
         if (error.code === 'auth/operation-not-allowed') {
             description = "Google Sign-In is not enabled for this project. Please enable it in the Firebase Console under Authentication > Sign-in method.";
-        } else if (error.code === 'auth/popup-blocked') {
-            description = "The Google Sign-In popup was blocked by your browser. Please allow popups for this site and try again.";
+        } else if (error.code === 'auth/popup-blocked' || error.code === 'auth/popup-blocked-by-browser') {
+            description = "The Google Sign-In popup was blocked by your browser. Please allow popups for this site and try again. Look for a blocked popup icon in your browser's address bar.";
         } else if (error.code === 'auth/cancelled-popup-request') {
             description = "The Google Sign-In process was cancelled. Please try again.";
         } else if (error.code === 'auth/internal-error' || error.code === 'auth/requests-from-referer-are-blocked') {
