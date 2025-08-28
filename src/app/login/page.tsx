@@ -99,7 +99,7 @@ export default function LoginPage() {
   return (
     <div className="w-full lg:grid lg:min-h-screen lg:grid-cols-2">
       <div className="flex items-center justify-center py-12">
-        <div className="mx-auto grid w-[350px] gap-6">
+        <div className="mx-auto grid w-[400px] gap-6">
           <div className="flex items-center gap-4 mb-4">
             <Link href="/" className="flex items-center gap-4">
               <Icons.logo className="h-8 w-8 text-primary" />
@@ -117,7 +117,9 @@ export default function LoginPage() {
           {authError && (
              <Alert variant="destructive">
               <AlertTitle>Authentication Error</AlertTitle>
-              <AlertDescription>{authError}</AlertDescription>
+              <AlertDescription className="break-words">
+                <span dangerouslySetInnerHTML={{ __html: authError.replace(/(https?:\/\/[^\s]+)/g, '<a href="$1" target="_blank" rel="noopener noreferrer" class="underline">$1</a>') }} />
+              </AlertDescription>
             </Alert>
           )}
           <form onSubmit={handleAuth} className="grid gap-4">
