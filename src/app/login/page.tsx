@@ -1,13 +1,14 @@
 
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import {
   signInWithEmailAndPassword,
   createUserWithEmailAndPassword,
   GoogleAuthProvider,
-  signInWithPopup,
+  signInWithRedirect,
+  getRedirectResult,
 } from 'firebase/auth';
 import { auth, firebaseConfig } from '@/lib/firebase';
 import { Button } from '@/components/ui/button';
@@ -32,9 +33,36 @@ export default function LoginPage() {
   const [password, setPassword] = useState('');
   const [isSigningUp, setIsSigningUp] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
+  const [isGoogleLoading, setIsGoogleLoading] = useState(false);
   const [authError, setAuthError] = useState<string | null>(null);
   const router = useRouter();
   const { toast } = useToast();
+  
+  useEffect(() => {
+    const handleRedirectResult = async () => {
+      setIsGoogleLoading(true);
+      try {
+        const result = await getRedirectResult(auth);
+        if (result) {
+          toast({ title: "Success", description: "You're logged in with Google!" });
+          router.push('/dashboard');
+        }
+      } catch (error: any) {
+        let description = error.message;
+        if (error.code === 'auth/operation-not-allowed') {
+            description = "Google Sign-In is not enabled for this project. Please enable it in the Firebase Console under Authentication > Sign-in method.";
+        } else if (error.code === 'auth/internal-error' || error.code === 'auth/requests-from-referer-are-blocked') {
+            const currentUrl = window.location.origin;
+            const link = `https://console.cloud.google.com/apis/credentials/key/${firebaseConfig.apiKey}?project=${firebaseConfig.projectId}`;
+            description = `Requests from this URL (${currentUrl}) are blocked by your API key settings. Please go to the Google Cloud Console and add this URL to the list of allowed referrers for the key: ${firebaseConfig.apiKey}. You can edit the key here: ${link}`;
+        }
+        setAuthError(description);
+      } finally {
+        setIsGoogleLoading(false);
+      }
+    };
+    handleRedirectResult();
+  }, [router, toast]);
 
   const handleAuth = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -51,43 +79,16 @@ export default function LoginPage() {
       router.push('/dashboard');
     } catch (error: any) {
       setAuthError(error.message);
-      toast({
-        variant: 'destructive',
-        title: 'Authentication Error',
-        description: error.message,
-      });
     } finally {
       setIsLoading(false);
     }
   };
   
   const handleGoogleSignIn = async () => {
-    setIsLoading(true);
+    setIsGoogleLoading(true);
     setAuthError(null);
     const provider = new GoogleAuthProvider();
-    provider.setCustomParameters({ prompt: 'select_account' });
-    try {
-      await signInWithPopup(auth, provider);
-      toast({ title: "Success", description: "You're logged in with Google!" });
-      router.push('/dashboard');
-    } catch (error: any) {
-        let description = error.message;
-        if (error.code === 'auth/operation-not-allowed') {
-            description = "Google Sign-In is not enabled for this project. Please enable it in the Firebase Console under Authentication > Sign-in method.";
-        } else if (error.code === 'auth/popup-blocked' || error.code === 'auth/popup-blocked-by-browser') {
-            description = "The Google Sign-In popup was blocked by your browser. Please allow popups for this site and try again. Look for a blocked popup icon in your browser's address bar.";
-        } else if (error.code === 'auth/cancelled-popup-request') {
-            description = "The Google Sign-In process was cancelled. Please try again.";
-        } else if (error.code === 'auth/internal-error' || error.code === 'auth/requests-from-referer-are-blocked') {
-            const currentUrl = window.location.origin;
-            const link = `https://console.cloud.google.com/apis/credentials/key/${firebaseConfig.apiKey}?project=${firebaseConfig.projectId}`;
-            description = `Requests from this URL (${currentUrl}) are blocked by your API key settings. Please go to the Google Cloud Console and add this URL to the list of allowed referrers for the key: ${firebaseConfig.apiKey}. You can edit the key here: ${link}`;
-        }
-       
-      setAuthError(description);
-    } finally {
-      setIsLoading(false);
-    }
+    await signInWithRedirect(auth, provider);
   };
 
 
@@ -125,7 +126,7 @@ export default function LoginPage() {
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                disabled={isLoading}
+                disabled={isLoading || isGoogleLoading}
               />
             </div>
             <div className="grid gap-2">
@@ -146,10 +147,10 @@ export default function LoginPage() {
                 required 
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                disabled={isLoading}
+                disabled={isLoading || isGoogleLoading}
               />
             </div>
-            <Button type="submit" className="w-full" disabled={isLoading}>
+            <Button type="submit" className="w-full" disabled={isLoading || isGoogleLoading}>
                {isLoading && <Icons.spinner className="animate-spin mr-2" />}
               {isSigningUp ? 'Sign up' : 'Login'}
             </Button>
@@ -164,8 +165,8 @@ export default function LoginPage() {
                 </span>
             </div>
           </div>
-           <Button variant="outline" className="w-full" onClick={handleGoogleSignIn} disabled={isLoading}>
-              {isLoading && !authError ? <Icons.spinner className="animate-spin mr-2" /> : <Icons.google className="mr-2 h-4 w-4" />}
+           <Button variant="outline" className="w-full" onClick={handleGoogleSignIn} disabled={isLoading || isGoogleLoading}>
+              {isGoogleLoading ? <Icons.spinner className="animate-spin mr-2" /> : <Icons.google className="mr-2 h-4 w-4" />}
                Google
             </Button>
           <div className="mt-4 text-center text-sm">
