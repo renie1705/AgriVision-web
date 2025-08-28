@@ -50,7 +50,7 @@ export default function LoginPage() {
         if (error.code === 'auth/unauthorized-domain') {
             const currentDomain = window.location.hostname;
             const firebaseConsoleUrl = `https://console.firebase.google.com/u/0/project/${firebaseConfig.projectId}/authentication/settings`;
-            description = `The domain <strong>(${currentDomain})</strong> is not authorized to perform this operation. Please go to your <a href="${firebaseConsoleUrl}" target="_blank" rel="noopener noreferrer" class="underline">Firebase Console</a> and add it to the list of authorized domains.`;
+            description = `The current domain <strong>(${currentDomain})</strong> is not authorized for this operation. <br/><br/> Please go to your <a href="${firebaseConsoleUrl}" target="_blank" rel="noopener noreferrer" class="underline">Firebase Console</a> and add it to the list of authorized domains.`;
         } else if (error.code === 'auth/operation-not-allowed') {
             description = "Google Sign-In is not enabled for this project. Please enable it in the Firebase Console under Authentication > Sign-in method.";
         } else if (error.code === 'auth/popup-blocked') {
