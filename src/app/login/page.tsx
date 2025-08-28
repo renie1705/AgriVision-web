@@ -50,7 +50,7 @@ export default function LoginPage() {
         if (error.code === 'auth/unauthorized-domain') {
             const currentDomain = window.location.hostname;
             const firebaseConsoleUrl = `https://console.firebase.google.com/u/0/project/${firebaseConfig.projectId}/authentication/settings`;
-            description = `The domain (${currentDomain}) is not authorized to perform this operation. Please go to your Firebase Console and add it to the list of authorized domains. You can do that here: ${firebaseConsoleUrl}`;
+            description = `The domain <strong>(${currentDomain})</strong> is not authorized to perform this operation. Please go to your <a href="${firebaseConsoleUrl}" target="_blank" rel="noopener noreferrer" class="underline">Firebase Console</a> and add it to the list of authorized domains.`;
         } else if (error.code === 'auth/operation-not-allowed') {
             description = "Google Sign-In is not enabled for this project. Please enable it in the Firebase Console under Authentication > Sign-in method.";
         } else if (error.code === 'auth/popup-blocked') {
@@ -58,7 +58,7 @@ export default function LoginPage() {
         } else if (error.code === 'auth/internal-error' || error.code === 'auth/requests-from-referer-are-blocked') {
             const currentUrl = window.location.origin;
             const link = `https://console.cloud.google.com/apis/credentials/key/${firebaseConfig.apiKey}?project=${firebaseConfig.projectId}`;
-            description = `Requests from this URL (${currentUrl}) are blocked by your API key settings. Please go to the Google Cloud Console and add this URL to the list of allowed referrers for the key: ${firebaseConfig.apiKey}. You can edit the key here: ${link}`;
+            description = `Requests from this URL (${currentUrl}) are blocked by your API key settings. Please go to the <a href="${link}" target="_blank" rel="noopener noreferrer" class="underline">Google Cloud Console</a> and add this URL to the list of allowed referrers for the key: ${firebaseConfig.apiKey}.`;
         }
         setAuthError(description);
       } finally {
@@ -118,7 +118,7 @@ export default function LoginPage() {
              <Alert variant="destructive">
               <AlertTitle>Authentication Error</AlertTitle>
               <AlertDescription className="break-words">
-                <span dangerouslySetInnerHTML={{ __html: authError.replace(/(https?:\/\/[^\s]+)/g, '<a href="$1" target="_blank" rel="noopener noreferrer" class="underline">$1</a>') }} />
+                <span dangerouslySetInnerHTML={{ __html: authError }} />
               </AlertDescription>
             </Alert>
           )}
