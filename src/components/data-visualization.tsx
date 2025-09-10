@@ -88,18 +88,20 @@ export function DataVisualization({ cropRecommendations }: DataVisualizationProp
                   </ChartContainer>
                 </div>
                 <div>
-                    <h4 className="font-headline text-lg">Soil Composition (ppm)</h4>
-                    <ChartContainer config={{}} className="h-[200px] w-full">
-                        <BarChart data={defaultSoilData} layout="vertical" margin={{ top: 5, right: 20, left: 20, bottom: 5 }}>
-                            <CartesianGrid strokeDasharray="3 3" />
-                            <XAxis type="number" />
-                            <YAxis dataKey="name" type="category" width={80} />
-                            <ChartTooltip
-                                content={<ChartTooltipContent indicator="dot" />}
-                            />
-                            <Bar dataKey="value" layout="vertical" radius={4} />
-                        </BarChart>
-                    </ChartContainer>
+                    <h4 className="font-headline text-lg">General Soil Composition</h4>
+                     <ChartContainer config={{}} className="h-[200px] w-full">
+                        <PieChart>
+                            <ChartTooltip content={<ChartTooltipContent hideLabel />} />
+                            <Pie
+                                data={defaultSoilData}
+                                dataKey="value"
+                                nameKey="name"
+                                innerRadius={50}
+                                strokeWidth={5}
+                            >
+                            </Pie>
+                        </PieChart>
+                     </ChartContainer>
                 </div>
             </>
         )}
