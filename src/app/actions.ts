@@ -7,6 +7,7 @@ import { getLocationData as getLocationDataFlow } from "@/ai/flows/location-data
 import { getExpertSuggestions as getExpertSuggestionsFlow } from "@/ai/flows/expert-suggestions";
 import { analyzePlantHealth as analyzePlantHealthFlow, PlantHealthInput } from "@/ai/flows/plant-diagnosis";
 import { getCropSoilRecommendations as getCropSoilRecommendationsFlow, CropSoilRecommendationsInput } from "@/ai/flows/crop-soil-recommendations";
+import { predictCropInTamilNadu as predictCropInTamilNaduFlow, CropPredictionInput } from "@/ai/flows/crop-prediction-tn";
 import { z } from "zod";
 import { LocationDataInputSchema, type LocationDataInput } from "@/lib/schemas/location-data";
 
@@ -52,4 +53,21 @@ export async function getCropSoilRecommendations(input: CropSoilRecommendationsI
         throw new Error("Invalid input");
     }
     return await getCropSoilRecommendationsFlow(parsedInput.data);
+}
+
+const cropPredictionSchema = z.object({
+    district: z.string().min(1, "District is required"),
+    soilType: z.string().min(1, "Soil type is required"),
+    temperature: z.coerce.number().min(-50, "Temperature seems too low").max(100, "Temperature seems too high"),
+    rainfall: z.coerce.number().min(0, "Rainfall cannot be negative"),
+});
+
+export async function predictCropInTamilNadu(input: CropPredictionInput) {
+    const parsedInput = cropPredictionSchema.safeParse(input);
+    if (!parsedInput.success) {
+        // Construct a user-friendly error message from Zod errors
+        const errorMessages = parsedInput.error.errors.map(e => `${e.path.join('.')}: ${e.message}`).join(', ');
+        throw new Error(`Invalid input: ${errorMessages}`);
+    }
+    return await predictCropInTamilNaduFlow(parsedInput.data);
 }
