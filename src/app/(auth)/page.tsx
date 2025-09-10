@@ -14,6 +14,7 @@ import { WeatherPrediction } from "@/components/weather-prediction";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ExpertSuggestions } from "@/components/expert-suggestions";
 import { PlantHealth } from "@/components/plant-health";
+import { CropSuitability } from "@/components/crop-suitability";
 
 
 export default function DashboardPage() {
@@ -54,6 +55,7 @@ export default function DashboardPage() {
                         <div className="space-y-8">
                           <Skeleton className="h-64" />
                            <Skeleton className="h-64" />
+                           <Skeleton className="h-64" />
                           <Skeleton className="h-64" />
                         </div>
                     </div>
@@ -78,8 +80,9 @@ export default function DashboardPage() {
               <div className="lg:col-span-2 space-y-8">
                 <ExpertSuggestions />
                 <PlantHealth />
-                <DataVisualization />
+                <CropSuitability />
                 <WeatherPrediction />
+                <DataVisualization />
               </div>
             </div>
             <div className="grid grid-cols-1">

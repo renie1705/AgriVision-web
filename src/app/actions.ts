@@ -10,6 +10,7 @@ import { analyzeSoilFromPhoto as analyzeSoilFromPhotoFlow } from "@/ai/flows/soi
 import { getLocationData as getLocationDataFlow } from "@/ai/flows/location-data";
 import { getExpertSuggestions as getExpertSuggestionsFlow } from "@/ai/flows/expert-suggestions";
 import { analyzePlantHealth as analyzePlantHealthFlow, PlantHealthInput } from "@/ai/flows/plant-diagnosis";
+import { getCropSoilRecommendations as getCropSoilRecommendationsFlow, CropSoilRecommendationsInput } from "@/ai/flows/crop-soil-recommendations";
 import { yieldPredictionSchema } from "@/lib/schemas";
 import { z } from "zod";
 import type { SoilAnalysisInput } from "@/lib/schemas/soil-analysis";
@@ -79,4 +80,18 @@ export async function analyzePlantHealth(input: PlantHealthInput) {
         throw new Error("Photo data URI is required");
     }
     return await analyzePlantHealthFlow(input);
+}
+
+
+const cropSoilRecommendationsSchema = z.object({
+    cropType: z.string().min(1, "Crop type is required"),
+    locations: z.array(z.string().min(1, "Location is required")).min(1, "At least one location is required"),
+});
+
+export async function getCropSoilRecommendations(input: CropSoilRecommendationsInput) {
+    const parsedInput = cropSoilRecommendationsSchema.safeParse(input);
+    if (!parsedInput.success) {
+        throw new Error("Invalid input");
+    }
+    return await getCropSoilRecommendationsFlow(parsedInput.data);
 }

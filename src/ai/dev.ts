@@ -11,4 +11,5 @@ import '@/ai/flows/soil-analysis.ts';
 import '@/ai/flows/location-data.ts';
 import '@/ai/flows/expert-suggestions.ts';
 import '@/ai/flows/plant-diagnosis.ts';
+import '@/ai/flows/crop-soil-recommendations.ts';
 
