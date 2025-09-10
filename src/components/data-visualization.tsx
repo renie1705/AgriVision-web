@@ -34,12 +34,13 @@ interface DataVisualizationProps {
 
 export function DataVisualization({ cropRecommendations }: DataVisualizationProps) {
 
-  const soilData = cropRecommendations
+  const recommendationData = cropRecommendations
     ? cropRecommendations.map(rec => ({
         name: rec.location,
         Nitrogen: parseValue(rec.idealSoil.nitrogen),
         Phosphorus: parseValue(rec.idealSoil.phosphorus),
         Potassium: parseValue(rec.idealSoil.potassium),
+        Moisture: parseValue(rec.idealSoil.moisture),
       }))
     : [];
 
@@ -50,25 +51,40 @@ export function DataVisualization({ cropRecommendations }: DataVisualizationProp
             <Icons.chart /> Data Visualization
         </CardTitle>
         <CardDescription>
-          {cropRecommendations ? "Ideal soil composition for recommended locations." : "Historical trends and general soil composition."}
+          {cropRecommendations ? "Ideal soil composition and moisture for recommended locations." : "Historical trends and general soil composition."}
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-6">
-        {cropRecommendations && soilData.length > 0 ? (
-            <div>
-                <h4 className="font-headline text-lg">Ideal Soil Nutrients (ppm)</h4>
-                <ChartContainer config={{}} className="h-[250px] w-full">
-                    <BarChart data={soilData} margin={{ top: 20, right: 20, left: -10, bottom: 5 }}>
-                        <CartesianGrid strokeDasharray="3 3" />
-                        <XAxis dataKey="name" />
-                        <YAxis />
-                        <ChartTooltip content={<ChartTooltipContent />} />
-                        <Legend />
-                        <Bar dataKey="Nitrogen" fill="hsl(var(--chart-1))" radius={4} />
-                        <Bar dataKey="Phosphorus" fill="hsl(var(--chart-2))" radius={4} />
-                        <Bar dataKey="Potassium" fill="hsl(var(--chart-4))" radius={4} />
-                    </BarChart>
-                </ChartContainer>
+        {cropRecommendations && recommendationData.length > 0 ? (
+            <div className="space-y-8">
+                <div>
+                    <h4 className="font-headline text-lg">Ideal Soil Nutrients (ppm)</h4>
+                    <ChartContainer config={{}} className="h-[250px] w-full">
+                        <BarChart data={recommendationData} margin={{ top: 20, right: 20, left: -10, bottom: 5 }}>
+                            <CartesianGrid strokeDasharray="3 3" />
+                            <XAxis dataKey="name" />
+                            <YAxis />
+                            <ChartTooltip content={<ChartTooltipContent />} />
+                            <Legend />
+                            <Bar dataKey="Nitrogen" fill="hsl(var(--chart-1))" radius={4} />
+                            <Bar dataKey="Phosphorus" fill="hsl(var(--chart-2))" radius={4} />
+                            <Bar dataKey="Potassium" fill="hsl(var(--chart-4))" radius={4} />
+                        </BarChart>
+                    </ChartContainer>
+                </div>
+                 <div>
+                    <h4 className="font-headline text-lg">Ideal Soil Moisture (%)</h4>
+                    <ChartContainer config={{}} className="h-[250px] w-full">
+                         <BarChart data={recommendationData} layout="vertical" margin={{ top: 20, right: 20, left: 20, bottom: 5 }}>
+                            <CartesianGrid strokeDasharray="3 3" />
+                            <XAxis type="number" />
+                            <YAxis dataKey="name" type="category" width={80} />
+                            <ChartTooltip content={<ChartTooltipContent />} />
+                            <Legend />
+                            <Bar dataKey="Moisture" fill="hsl(var(--chart-3))" radius={4} />
+                        </BarChart>
+                    </ChartContainer>
+                </div>
             </div>
         ) : (
             <>
