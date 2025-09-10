@@ -36,7 +36,7 @@ export function OverviewCards() {
           title: "Crop Suggestion",
           value: locationData.cropSuggestion,
           icon: <Icons.sprout className="h-6 w-6 text-primary" />,
-          description: `For ${locationName}`,
+          description: `For ${locationData.location}`,
         },
         {
           title: "Soil Health",
@@ -72,7 +72,8 @@ export function OverviewCards() {
       navigator.geolocation.getCurrentPosition(
         async (position) => {
           const { latitude, longitude } = position.coords;
-          await fetchData(`Your Location`, { latitude, longitude });
+          // Use a default name, the flow will override it.
+          await fetchData(`your location`, { latitude, longitude });
         },
         (error) => {
           console.warn(`Geolocation error: ${error.message}`);
