@@ -67,3 +67,18 @@
     @apply bg-background text-foreground;
   }
 }
+
+.custom-div-icon {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+}
+.custom-div-icon .leaflet-marker-icon {
+    position: absolute;
+    top: 1.2rem; /* Adjust as needed */
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: -1;
+}

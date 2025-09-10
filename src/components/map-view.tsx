@@ -108,7 +108,14 @@ export function MapView() {
         }).addTo(mapInstanceRef.current);
 
         indiaStates.forEach(state => {
-            const marker = L.marker([state.lat, state.lng]).addTo(mapInstanceRef.current!);
+            const icon = L.divIcon({
+              className: 'custom-div-icon',
+              html: `<div class="font-bold text-white" style="text-shadow: 0 0 3px black, 0 0 3px black;">${state.name}</div><img src="https://unpkg.com/leaflet@1.7.1/dist/images/marker-icon.png" class="leaflet-marker-icon">`,
+              iconSize: [25, 41],
+              iconAnchor: [12, 41],
+            });
+
+            const marker = L.marker([state.lat, state.lng], { icon }).addTo(mapInstanceRef.current!);
             
             const popup = L.popup({ minWidth: 200 }).setContent(createPopupContent(state.name, null, false));
             marker.bindPopup(popup);
