@@ -1,3 +1,4 @@
+
 import { config } from 'dotenv';
 config();
 
@@ -9,3 +10,4 @@ import '@/ai/flows/tts.ts';
 import '@/ai/flows/soil-analysis.ts';
 import '@/ai/flows/location-data.ts';
 import '@/ai/flows/expert-suggestions.ts';
+import '@/ai/flows/plant-diagnosis.ts';

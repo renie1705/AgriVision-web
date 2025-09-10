@@ -1,3 +1,4 @@
+
 'use server';
 
 import { predictYield as predictYieldFlow, PredictYieldInput } from "@/ai/flows/yield-prediction";
@@ -8,6 +9,7 @@ import { textToSpeech as textToSpeechFlow, TextToSpeechInput } from "@/ai/flows/
 import { analyzeSoilFromPhoto as analyzeSoilFromPhotoFlow } from "@/ai/flows/soil-analysis";
 import { getLocationData as getLocationDataFlow } from "@/ai/flows/location-data";
 import { getExpertSuggestions as getExpertSuggestionsFlow } from "@/ai/flows/expert-suggestions";
+import { analyzePlantHealth as analyzePlantHealthFlow, PlantHealthInput } from "@/ai/flows/plant-diagnosis";
 import { yieldPredictionSchema } from "@/lib/schemas";
 import { z } from "zod";
 import type { SoilAnalysisInput } from "@/lib/schemas/soil-analysis";
@@ -70,4 +72,11 @@ export async function getLocationData(input: LocationDataInput) {
 
 export async function getExpertSuggestions() {
     return await getExpertSuggestionsFlow();
+}
+
+export async function analyzePlantHealth(input: PlantHealthInput) {
+    if (!input.photoDataUri) {
+        throw new Error("Photo data URI is required");
+    }
+    return await analyzePlantHealthFlow(input);
 }

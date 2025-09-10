@@ -13,6 +13,7 @@ import { AiBot } from "@/components/ai-bot";
 import { WeatherPrediction } from "@/components/weather-prediction";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ExpertSuggestions } from "@/components/expert-suggestions";
+import { PlantHealth } from "@/components/plant-health";
 
 
 export default function DashboardPage() {
@@ -76,6 +77,7 @@ export default function DashboardPage() {
               </div>
               <div className="lg:col-span-2 space-y-8">
                 <ExpertSuggestions />
+                <PlantHealth />
                 <DataVisualization />
                 <WeatherPrediction />
               </div>
