@@ -24,29 +24,19 @@ export function MapView() {
 
   useEffect(() => {
     if (mapRef.current && !mapInstanceRef.current) {
-        mapInstanceRef.current = L.map(mapRef.current!).setView([28, 0], 2.5);
+        mapInstanceRef.current = L.map(mapRef.current!).setView([22.5937, 78.9629], 4.5);
 
         L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
             attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
         }).addTo(mapInstanceRef.current);
 
-        // World Markers
-        L.marker([34, 113]).addTo(mapInstanceRef.current)
-            .bindPopup('<b>China (East)</b><br>Major producer of Rice, Wheat, and Corn.');
-        L.marker([41, -99]).addTo(mapInstanceRef.current)
-            .bindPopup('<b>USA (Midwest)</b><br>Major producer of Corn and Soybeans.');
-        L.marker([-14, -51]).addTo(mapInstanceRef.current)
-            .bindPopup('<b>Brazil</b><br>Major producer of Soybeans and Sugarcane.');
-        L.marker([60, 105]).addTo(mapInstanceRef.current)
-            .bindPopup('<b>Russia</b><br>Major producer of Wheat and Barley.');
-
         // Indian markers
         L.marker([30.7333, 76.7794]).addTo(mapInstanceRef.current)
-            .bindPopup('<b>Punjab, India</b><br>High cultivation of Wheat and Rice.').openPopup();
+            .bindPopup('<b>Punjab</b><br>High cultivation of Wheat and Rice.').openPopup();
         L.marker([22, 79]).addTo(mapInstanceRef.current)
             .bindPopup('<b>Central India</b><br>High cultivation of Soybeans and Cotton.');
         L.marker([19.0760, 72.8777]).addTo(mapInstanceRef.current)
-            .bindPopup('<b>Maharashtra, India</b><br>High cultivation of Sugarcane and Cotton.');
+            .bindPopup('<b>Maharashtra</b><br>High cultivation of Sugarcane and Cotton.');
         L.marker([14, 77]).addTo(mapInstanceRef.current)
             .bindPopup('<b>Southern India</b><br>High cultivation of Rice, Spices, and Coconut.');
 
@@ -64,10 +54,10 @@ export function MapView() {
     <Card className="h-full">
       <CardHeader>
         <CardTitle className="font-headline text-2xl flex items-center gap-2">
-          <Icons.map /> Global & Local Crop Cultivation
+          <Icons.map /> India Crop Cultivation
         </CardTitle>
         <CardDescription>
-          Highest produced and cultivating crops by region.
+          Highest produced and cultivating crops by region in India.
         </CardDescription>
       </CardHeader>
       <CardContent>
