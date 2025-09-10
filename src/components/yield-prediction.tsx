@@ -14,7 +14,6 @@ import {
   CardDescription,
   CardHeader,
   CardTitle,
-  CardFooter,
 } from "@/components/ui/card";
 import {
   Form,
@@ -31,6 +30,9 @@ import { Separator } from "@/components/ui/separator";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Skeleton } from "./ui/skeleton";
 import { useToast } from "@/hooks/use-toast";
+import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from 'recharts';
+import { ChartContainer, ChartTooltip, ChartTooltipContent } from "@/components/ui/chart";
+
 
 type FormData = z.infer<typeof yieldPredictionSchema>;
 
@@ -42,6 +44,7 @@ export function YieldPrediction() {
   const [isLoading, setIsLoading] = useState(false);
   const [isAnalyzingSoil, setIsAnalyzingSoil] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [chartData, setChartData] = useState<any[]>([]);
   const soilPhotoInputRef = useRef<HTMLInputElement>(null);
   const { toast } = useToast();
 
@@ -113,6 +116,9 @@ export function YieldPrediction() {
       ]);
       setPrediction(predictionResult);
       setInsights(insightsResult);
+      setChartData([
+        { name: 'Yield', 'Historical': data.historicalCropYield, 'Predicted': predictionResult.predictedCropYield },
+      ]);
     } catch (err) {
       setError("Failed to get predictions. Please try again.");
       console.error(err);
@@ -293,44 +299,60 @@ export function YieldPrediction() {
             {prediction && insights && (
               <div className="space-y-6">
                  <div>
-                  <h4 className="font-headline text-primary text-lg">Predicted Yield</h4>
-                  <p className="text-3xl font-bold text-foreground">
-                    {prediction.predictedCropYield.toFixed(2)} t/ha
-                  </p>
-                  <p className="text-sm text-muted-foreground">{prediction.recommendations}</p>
+                  <h4 className="font-headline text-primary text-lg">Yield Comparison (t/ha)</h4>
+                   <ChartContainer config={{}} className="h-[200px] w-full">
+                        <BarChart data={chartData} margin={{ top: 20, right: 20, left: -10, bottom: 5 }}>
+                            <CartesianGrid strokeDasharray="3 3" />
+                            <XAxis dataKey="name" />
+                            <YAxis />
+                            <ChartTooltip content={<ChartTooltipContent />} />
+                            <Legend />
+                            <Bar dataKey="Historical" fill="hsl(var(--muted-foreground))" radius={4} />
+                            <Bar dataKey="Predicted" fill="hsl(var(--primary))" radius={4} />
+                        </BarChart>
+                    </ChartContainer>
+                  <p className="text-sm text-muted-foreground mt-2">{prediction.recommendations}</p>
                 </div>
                 <Separator />
                 <div>
                    <h4 className="font-headline text-primary text-lg">Personalized Insights</h4>
-                    <div className="space-y-4 mt-2">
-                        <div className="flex items-start gap-4">
-                            <Icons.sprout className="h-5 w-5 text-accent flex-shrink-0 mt-1" />
-                            <div>
-                                <h5 className="font-bold">Crop Choice</h5>
-                                <p className="text-sm text-muted-foreground">{insights.cropRecommendation}</p>
-                            </div>
-                        </div>
-                        <div className="flex items-start gap-4">
-                            <Icons.rain className="h-5 w-5 text-accent flex-shrink-0 mt-1" />
-                            <div>
-                                <h5 className="font-bold">Irrigation Plan</h5>
-                                <p className="text-sm text-muted-foreground">{insights.irrigationPlan}</p>
-                            </div>
-                        </div>
-                        <div className="flex items-start gap-4">
-                            <Icons.testTube className="h-5 w-5 text-accent flex-shrink-0 mt-1" />
-                            <div>
-                                <h5 className="font-bold">Fertilizer Use</h5>
-                                <p className="text-sm text-muted-foreground">{insights.fertilizerUse}</p>
-                            </div>
-                        </div>
-                         <div className="flex items-start gap-4">
-                            <Icons.calendar className="h-5 w-5 text-accent flex-shrink-0 mt-1" />
-                            <div>
-                                <h5 className="font-bold">Sowing Time</h5>
-                                <p className="text-sm text-muted-foreground">{insights.sowingTime}</p>
-                            </div>
-                        </div>
+                    <div className="space-y-2 mt-2">
+                        <Card className="bg-card/50">
+                            <CardHeader className="flex-row items-center gap-4 p-4">
+                                <Icons.sprout className="h-8 w-8 text-accent flex-shrink-0" />
+                                <div>
+                                    <CardTitle className="text-base font-bold">Crop Choice</CardTitle>
+                                    <CardDescription className="text-sm">{insights.cropRecommendation}</CardDescription>
+                                </div>
+                            </CardHeader>
+                        </Card>
+                        <Card className="bg-card/50">
+                            <CardHeader className="flex-row items-center gap-4 p-4">
+                                <Icons.rain className="h-8 w-8 text-accent flex-shrink-0" />
+                                <div>
+                                    <CardTitle className="text-base font-bold">Irrigation Plan</CardTitle>
+                                    <CardDescription className="text-sm">{insights.irrigationPlan}</CardDescription>
+                                </div>
+                            </CardHeader>
+                        </Card>
+                         <Card className="bg-card/50">
+                            <CardHeader className="flex-row items-center gap-4 p-4">
+                                <Icons.testTube className="h-8 w-8 text-accent flex-shrink-0" />
+                                <div>
+                                    <CardTitle className="text-base font-bold">Fertilizer Use</CardTitle>
+                                    <CardDescription className="text-sm">{insights.fertilizerUse}</CardDescription>
+                                </div>
+                            </CardHeader>
+                        </Card>
+                         <Card className="bg-card/50">
+                            <CardHeader className="flex-row items-center gap-4 p-4">
+                                <Icons.calendar className="h-8 w-8 text-accent flex-shrink-0" />
+                                <div>
+                                    <CardTitle className="text-base font-bold">Sowing Time</CardTitle>
+                                    <CardDescription className="text-sm">{insights.sowingTime}</CardDescription>
+                                </div>
+                            </CardHeader>
+                        </Card>
                     </div>
                 </div>
               </div>

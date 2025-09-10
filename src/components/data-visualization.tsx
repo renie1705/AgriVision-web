@@ -3,7 +3,7 @@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { ChartContainer, ChartTooltip, ChartTooltipContent } from "@/components/ui/chart";
 import { Icons } from "@/components/icons";
-import { Bar, BarChart, CartesianGrid, Line, LineChart, Pie, PieChart, XAxis, YAxis, Legend } from "recharts";
+import { Bar, BarChart, CartesianGrid, Line, LineChart, Pie, PieChart, XAxis, YAxis, Legend, ResponsiveContainer } from "recharts";
 
 const yieldData = [
   { year: "2019", yield: 3.5 },
@@ -49,7 +49,7 @@ export function DataVisualization() {
         <div>
             <h4 className="font-headline text-lg">Soil Composition (ppm)</h4>
             <ChartContainer config={{}} className="h-[200px] w-full">
-                <BarChart data={soilData} layout="vertical" margin={{ top: 5, right: 20, left: -10, bottom: 5 }}>
+                <BarChart data={soilData} layout="vertical" margin={{ top: 5, right: 20, left: 20, bottom: 5 }}>
                     <CartesianGrid strokeDasharray="3 3" />
                     <XAxis type="number" />
                     <YAxis dataKey="name" type="category" width={80} />
