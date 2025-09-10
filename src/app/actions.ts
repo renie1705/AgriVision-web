@@ -6,10 +6,11 @@ import { chat as chatFlow, ChatInput } from "@/ai/flows/chat";
 import { predictWeather as predictWeatherFlow, WeatherPredictionInput } from "@/ai/flows/weather-prediction";
 import { textToSpeech as textToSpeechFlow, TextToSpeechInput } from "@/ai/flows/tts";
 import { analyzeSoilFromPhoto as analyzeSoilFromPhotoFlow } from "@/ai/flows/soil-analysis";
-import { getLocationData as getLocationDataFlow, LocationDataInput } from "@/ai/flows/location-data";
+import { getLocationData as getLocationDataFlow } from "@/ai/flows/location-data";
 import { yieldPredictionSchema } from "@/lib/schemas";
 import { z } from "zod";
 import type { SoilAnalysisInput } from "@/lib/schemas/soil-analysis";
+import type { LocationDataInput } from "@/lib/schemas/location-data";
 
 export async function predictYield(input: PredictYieldInput) {
     const parsedInput = yieldPredictionSchema.safeParse(input);

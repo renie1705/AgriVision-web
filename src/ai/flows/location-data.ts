@@ -3,31 +3,11 @@
  * @fileOverview An AI flow to get weather, soil, and crop data for a specific location.
  *
  * - getLocationData - A function that fetches data for a given location.
- * - LocationDataInput - The input type for the getLocationData function.
- * - LocationDataOutput - The return type for the getLocationData function.
  */
 
 import {ai} from '@/ai/genkit';
-import {z} from 'genkit';
+import {LocationDataInputSchema, LocationDataOutputSchema, type LocationDataInput, type LocationDataOutput} from '@/lib/schemas/location-data';
 
-export const LocationDataInputSchema = z.object({
-  location: z.string().describe('The geographical location (e.g., "Punjab, India").'),
-});
-export type LocationDataInput = z.infer<typeof LocationDataInputSchema>;
-
-export const LocationDataOutputSchema = z.object({
-  weather: z.object({
-    temperature: z.number().describe('The current temperature in Celsius.'),
-    conditions: z.string().describe('The current weather conditions (e.g., Sunny, Cloudy, Rain).'),
-  }),
-  soil: z.object({
-    ph: z.number().describe('The estimated soil pH.'),
-    type: z.string().describe('The common soil type in the region (e.g., Alluvial, Black Soil).'),
-  }),
-  rainfall: z.number().describe('The average annual rainfall in millimeters.'),
-  cropSuggestion: z.string().describe('A suitable crop to cultivate based on the conditions.'),
-});
-export type LocationDataOutput = z.infer<typeof LocationDataOutputSchema>;
 
 export async function getLocationData(input: LocationDataInput): Promise<LocationDataOutput> {
   return locationDataFlow(input);
