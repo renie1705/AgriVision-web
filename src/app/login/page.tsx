@@ -58,8 +58,8 @@ export default function LoginPage() {
 
   return (
     <div className="w-full lg:grid lg:min-h-screen lg:grid-cols-2">
-      <div className="flex items-center justify-center py-12">
-        <div className="mx-auto grid w-[400px] gap-6">
+      <div className="flex items-center justify-center p-6 md:p-12">
+        <div className="mx-auto grid w-full max-w-[400px] gap-6">
           <div className="flex items-center gap-4 mb-4">
             <Link href="/" className="flex items-center gap-4">
               <Icons.logo className="h-8 w-8 text-primary" />
