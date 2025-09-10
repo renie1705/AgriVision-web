@@ -76,16 +76,14 @@ export default function DashboardPage() {
           <div className="grid gap-8">
             <OverviewCards />
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-start">
-              <div className="space-y-8">
-                <CropSuitability onRecommendations={setCropRecommendations} />
-                <PlantHealth />
-                <CropPredictionTN />
-                <ExpertSuggestions />
-              </div>
-              <div className="space-y-8">
-                <DataVisualization cropRecommendations={cropRecommendations} />
-              </div>
+              <CropSuitability onRecommendations={setCropRecommendations} />
+              <DataVisualization cropRecommendations={cropRecommendations} />
             </div>
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-start">
+              <PlantHealth />
+              <CropPredictionTN />
+            </div>
+            <ExpertSuggestions />
             <div className="grid grid-cols-1 gap-8">
                 <MapViewLoader locations={cropRecommendations?.map(r => r.location)} />
                 <ContactSupport />
