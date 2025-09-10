@@ -14,6 +14,7 @@ import { ExpertSuggestions } from "@/components/expert-suggestions";
 import { PlantHealth } from "@/components/plant-health";
 import { CropSuitability } from "@/components/crop-suitability";
 import type { CropSoilRecommendationsOutput } from "@/ai/flows/crop-soil-recommendations";
+import { ContactSupport } from "@/components/contact-support";
 
 
 export default function DashboardPage() {
@@ -81,6 +82,7 @@ export default function DashboardPage() {
               </div>
               <div className="space-y-8">
                 <DataVisualization cropRecommendations={cropRecommendations} />
+                <ContactSupport />
               </div>
             </div>
             <div className="grid grid-cols-1">
