@@ -68,11 +68,11 @@ export default function DashboardPage() {
         <div className="mx-auto max-w-7xl w-full">
           <div className="grid gap-8">
             <OverviewCards />
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
-              <div className="lg:col-span-2">
+            <div className="grid grid-cols-1 lg:grid-cols-5 gap-8 items-start">
+              <div className="lg:col-span-3">
                 <YieldPrediction />
               </div>
-              <div className="space-y-8">
+              <div className="lg:col-span-2 space-y-8">
                 <DataVisualization />
                 <WeatherPrediction />
               </div>
