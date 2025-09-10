@@ -75,9 +75,9 @@ export default function DashboardPage() {
             <OverviewCards />
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-start">
               <div className="space-y-8">
-                <ExpertSuggestions />
-                <PlantHealth />
                 <CropSuitability onRecommendations={setCropRecommendations} />
+                <PlantHealth />
+                <ExpertSuggestions />
               </div>
               <div className="space-y-8">
                 <DataVisualization cropRecommendations={cropRecommendations} />
