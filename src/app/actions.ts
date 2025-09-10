@@ -5,9 +5,10 @@ import { getPersonalizedInsights as getPersonalizedInsightsFlow, PersonalizedIns
 import { chat as chatFlow, ChatInput } from "@/ai/flows/chat";
 import { predictWeather as predictWeatherFlow, WeatherPredictionInput } from "@/ai/flows/weather-prediction";
 import { textToSpeech as textToSpeechFlow, TextToSpeechInput } from "@/ai/flows/tts";
-import { analyzeSoilFromPhoto as analyzeSoilFromPhotoFlow, SoilAnalysisInput } from "@/ai/flows/soil-analysis";
+import { analyzeSoilFromPhoto as analyzeSoilFromPhotoFlow } from "@/ai/flows/soil-analysis";
 import { yieldPredictionSchema } from "@/lib/schemas";
 import { z } from "zod";
+import type { SoilAnalysisInput } from "@/lib/schemas/soil-analysis";
 
 export async function predictYield(input: PredictYieldInput) {
     const parsedInput = yieldPredictionSchema.safeParse(input);
