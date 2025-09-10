@@ -7,6 +7,7 @@ import { predictWeather as predictWeatherFlow, WeatherPredictionInput } from "@/
 import { textToSpeech as textToSpeechFlow, TextToSpeechInput } from "@/ai/flows/tts";
 import { analyzeSoilFromPhoto as analyzeSoilFromPhotoFlow } from "@/ai/flows/soil-analysis";
 import { getLocationData as getLocationDataFlow } from "@/ai/flows/location-data";
+import { getExpertSuggestions as getExpertSuggestionsFlow } from "@/ai/flows/expert-suggestions";
 import { yieldPredictionSchema } from "@/lib/schemas";
 import { z } from "zod";
 import type { SoilAnalysisInput } from "@/lib/schemas/soil-analysis";
@@ -65,4 +66,8 @@ export async function getLocationData(input: LocationDataInput) {
         throw new Error("Invalid input");
     }
     return await getLocationDataFlow(parsedInput.data);
+}
+
+export async function getExpertSuggestions() {
+    return await getExpertSuggestionsFlow();
 }

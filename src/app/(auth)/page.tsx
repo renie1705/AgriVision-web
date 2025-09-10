@@ -12,6 +12,7 @@ import { MapViewLoader } from "@/components/map-view-loader";
 import { AiBot } from "@/components/ai-bot";
 import { WeatherPrediction } from "@/components/weather-prediction";
 import { Skeleton } from "@/components/ui/skeleton";
+import { ExpertSuggestions } from "@/components/expert-suggestions";
 
 
 export default function DashboardPage() {
@@ -51,6 +52,7 @@ export default function DashboardPage() {
                         </div>
                         <div className="space-y-8">
                           <Skeleton className="h-64" />
+                           <Skeleton className="h-64" />
                           <Skeleton className="h-64" />
                         </div>
                     </div>
@@ -73,6 +75,7 @@ export default function DashboardPage() {
                 <YieldPrediction />
               </div>
               <div className="lg:col-span-2 space-y-8">
+                <ExpertSuggestions />
                 <DataVisualization />
                 <WeatherPrediction />
               </div>
