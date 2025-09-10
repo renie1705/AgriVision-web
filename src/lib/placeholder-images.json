@@ -1,31 +1,31 @@
 
 {
     "wheat": {
-      "src": "https://picsum.photos/seed/wheat/40/40",
+      "src": "https://placehold.co/40x40/F2C36B/8B5E34?text=W",
       "hint": "wheat field"
     },
     "rice": {
-      "src": "https://picsum.photos/seed/rice/40/40",
+      "src": "https://placehold.co/40x40/A8D8B9/3E5F4A?text=R",
       "hint": "rice paddy"
     },
     "soybean": {
-      "src": "https://picsum.photos/seed/soybean/40/40",
+      "src": "https://placehold.co/40x40/D2B48C/8B4513?text=S",
       "hint": "soybean field"
     },
     "cotton": {
-      "src": "https://picsum.photos/seed/cotton/40/40",
+      "src": "https://placehold.co/40x40/F5F5F5/696969?text=C",
       "hint": "cotton plant"
     },
     "sugarcane": {
-      "src": "https://picsum.photos/seed/sugarcane/40/40",
+      "src": "https://placehold.co/40x40/90EE90/2E8B57?text=S",
       "hint": "sugarcane field"
     },
     "spices": {
-      "src": "https://picsum.photos/seed/spices/40/40",
+      "src": "https://placehold.co/40x40/FF7F50/8B4513?text=S",
       "hint": "spices market"
     },
     "coconut": {
-      "src": "https://picsum.photos/seed/coconut/40/40",
+      "src": "https://placehold.co/40x40/D2B48C/FFFFFF?text=C",
       "hint": "coconut tree"
     }
-}  
+}
