@@ -11,7 +11,7 @@
 import { ai } from '@/ai/genkit';
 import { z } from 'genkit';
 
-export const PlantHealthInputSchema = z.object({
+const PlantHealthInputSchema = z.object({
   photoDataUri: z
     .string()
     .describe(
@@ -20,7 +20,7 @@ export const PlantHealthInputSchema = z.object({
 });
 export type PlantHealthInput = z.infer<typeof PlantHealthInputSchema>;
 
-export const PlantHealthOutputSchema = z.object({
+const PlantHealthOutputSchema = z.object({
   plantName: z.string().describe('The common name of the plant.'),
   isHealthy: z.boolean().describe('Whether the plant appears to be healthy.'),
   diseaseName: z.string().optional().describe('The name of the disease, if the plant is not healthy.'),
