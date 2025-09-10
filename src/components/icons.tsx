@@ -23,6 +23,7 @@ import {
   Info,
   Search,
   Flower,
+  LocateFixed,
 } from "lucide-react";
 
 export type Icon = LucideIcon;
@@ -50,4 +51,5 @@ export const Icons = {
   info: Info,
   search: Search,
   flower: Flower,
+  locateFixed: LocateFixed,
 };

@@ -5,7 +5,7 @@ import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { getCropSoilRecommendations } from '@/app/actions';
+import { getCropSoilRecommendations, getLocationData } from '@/app/actions';
 import type { CropSoilRecommendationsOutput } from '@/ai/flows/crop-soil-recommendations';
 import {
   Card,
@@ -35,6 +35,7 @@ import { Button } from '@/components/ui/button';
 import { Icons } from '@/components/icons';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { useToast } from '@/hooks/use-toast';
 
 const formSchema = z.object({
   cropType: z.string().min(1, 'Crop type is required'),
@@ -50,7 +51,9 @@ interface CropSuitabilityProps {
 export function CropSuitability({ onRecommendations }: CropSuitabilityProps) {
   const [recommendations, setRecommendations] = useState<CropSoilRecommendationsOutput | null>(null);
   const [isLoading, setIsLoading] = useState(false);
+  const [isLocating, setIsLocating] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const { toast } = useToast();
 
   const form = useForm<FormData>({
     resolver: zodResolver(formSchema),
@@ -59,6 +62,46 @@ export function CropSuitability({ onRecommendations }: CropSuitabilityProps) {
       locations: 'Punjab, Uttar Pradesh',
     },
   });
+
+  const handleUseLocation = async () => {
+    setIsLocating(true);
+    if (!navigator.geolocation) {
+        toast({ title: "Geolocation Not Supported", description: "Your browser does not support geolocation.", variant: "destructive" });
+        setIsLocating(false);
+        return;
+    }
+
+    navigator.geolocation.getCurrentPosition(
+        async (position) => {
+            const { latitude, longitude } = position.coords;
+            try {
+                // Use getLocationData to get a location name from coords
+                const locationInfo = await getLocationData({ latitude, longitude });
+                
+                const locationName = locationInfo.location?.split(',')[0].trim();
+
+                if (locationName) {
+                    const currentLocations = form.getValues('locations');
+                    const newLocations = currentLocations ? `${currentLocations}, ${locationName}` : locationName;
+                    form.setValue('locations', newLocations);
+                } else {
+                    toast({ title: "Location Not Found", description: "Could not determine location name.", variant: "destructive" });
+                }
+            } catch (err) {
+                console.error(err);
+                toast({ title: "Error", description: "Could not fetch location data.", variant: "destructive" });
+            } finally {
+                setIsLocating(false);
+            }
+        },
+        (error) => {
+            console.error(error);
+            toast({ title: "Geolocation Error", description: error.message, variant: "destructive" });
+            setIsLocating(false);
+        }
+    );
+  };
+
 
   const onSubmit = async (data: FormData) => {
     setIsLoading(true);
@@ -97,7 +140,7 @@ export function CropSuitability({ onRecommendations }: CropSuitabilityProps) {
           <Icons.flower className="text-primary" /> Crop Suitability
         </CardTitle>
         <CardDescription>
-          Get ideal soil conditions for a crop in different regions.
+          Get ideal soil conditions for a crop in your current location or other regions.
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -123,9 +166,14 @@ export function CropSuitability({ onRecommendations }: CropSuitabilityProps) {
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>Locations (comma-separated)</FormLabel>
-                    <FormControl>
-                      <Input placeholder="e.g., Punjab, Haryana" {...field} />
-                    </FormControl>
+                     <div className="flex gap-2">
+                        <FormControl>
+                            <Input placeholder="e.g., Punjab, Haryana" {...field} />
+                        </FormControl>
+                        <Button type="button" variant="outline" size="icon" onClick={handleUseLocation} disabled={isLocating}>
+                            {isLocating ? <Icons.spinner className="animate-spin" /> : <Icons.locateFixed className="h-4 w-4" />}
+                        </Button>
+                     </div>
                     <FormMessage />
                   </FormItem>
                 )}

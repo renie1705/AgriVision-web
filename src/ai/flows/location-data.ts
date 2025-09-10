@@ -1,3 +1,4 @@
+
 'use server';
 /**
  * @fileOverview An AI flow to get weather, soil, and crop data for a specific location.
@@ -20,10 +21,11 @@ const prompt = ai.definePrompt({
   prompt: `You are an agricultural and meteorological expert for India.
   
   For the given location, provide a concise report containing:
-  1. Current weather (temperature and conditions).
-  2. Common soil type and its average pH.
-  3. Average annual rainfall.
-  4. A primary crop suggestion suitable for these conditions.
+  1. The name of the location (e.g. state or major city).
+  2. Current weather (temperature and conditions).
+  3. Common soil type and its average pH.
+  4. Average annual rainfall.
+  5. A primary crop suggestion suitable for these conditions.
 
   {{#if location}}
   Location: {{{location}}}

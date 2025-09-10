@@ -1,3 +1,4 @@
+
 import {z} from 'genkit';
 
 export const LocationDataInputSchema = z.object({
@@ -10,6 +11,7 @@ export const LocationDataInputSchema = z.object({
 export type LocationDataInput = z.infer<typeof LocationDataInputSchema>;
 
 export const LocationDataOutputSchema = z.object({
+  location: z.string().optional().describe('The name of the location (e.g. State, City, Region) that was identified.'),
   weather: z.object({
     temperature: z.number().describe('The current temperature in Celsius.'),
     conditions: z.string().describe('The current weather conditions (e.g., Sunny, Cloudy, Rain).'),
