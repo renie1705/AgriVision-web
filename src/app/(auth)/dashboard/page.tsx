@@ -82,11 +82,11 @@ export default function DashboardPage() {
               </div>
               <div className="space-y-8">
                 <DataVisualization cropRecommendations={cropRecommendations} />
-                <ContactSupport />
               </div>
             </div>
-            <div className="grid grid-cols-1">
+            <div className="grid grid-cols-1 gap-8">
               <MapViewLoader locations={cropRecommendations?.map(r => r.location)} />
+              <ContactSupport />
             </div>
           </div>
         </div>
