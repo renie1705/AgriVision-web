@@ -6,7 +6,6 @@ import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { predictCropInTamilNadu } from '@/app/actions';
-import type { CropPredictionOutput } from '@/ai/flows/crop-prediction-tn';
 import {
   Card,
   CardContent,
@@ -35,6 +34,7 @@ import { Button } from '@/components/ui/button';
 import { Icons } from '@/components/icons';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { CropPredictionOutput } from '@/lib/schemas/crop-prediction';
 
 const formSchema = z.object({
   district: z.string().min(1, 'District is required'),
