@@ -106,6 +106,12 @@ export function PlantHealth() {
                 <div className="relative w-full aspect-video rounded-lg overflow-hidden">
                     <Image src={previewImage} alt="Plant preview" fill style={{ objectFit: 'cover' }} />
                 </div>
+                {error && (
+                    <Alert variant="destructive">
+                        <AlertTitle>Analysis Error</AlertTitle>
+                        <AlertDescription>{error}</AlertDescription>
+                    </Alert>
+                )}
                 <div className="flex gap-2">
                     <Button onClick={handleAnalyzeClick} disabled={isLoading}>
                       {isLoading ? (
@@ -139,15 +145,7 @@ export function PlantHealth() {
             </div>
         </CardFooter>
       )}
-      {error && (
-        <CardFooter>
-            <Alert variant="destructive">
-                <AlertTitle>Analysis Error</AlertTitle>
-                <AlertDescription>{error}</AlertDescription>
-            </Alert>
-        </CardFooter>
-      )}
-      {analysis && (
+      {analysis && !error && (
         <CardFooter className="flex flex-col items-start gap-4">
             <div className='flex items-center gap-4'>
                 <h3 className="font-headline text-2xl">{analysis.plantName}</h3>
@@ -161,7 +159,7 @@ export function PlantHealth() {
                 <p className="text-muted-foreground">{analysis.description}</p>
             </div>
 
-            {!analysis.isHealthy && (
+            {!analysis.isHealthy && analysis.recoverySteps.length > 0 && (
                  <div>
                     <h4 className="font-semibold text-lg">Recovery Steps</h4>
                     <ul className="list-disc list-inside text-muted-foreground space-y-1 mt-2">

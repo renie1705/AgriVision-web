@@ -122,7 +122,7 @@ export function CropSuitability({ onRecommendations }: CropSuitabilityProps) {
       setRecommendations(result);
       onRecommendations(result);
     } catch (err) {
-      setError('Failed to get recommendations. The AI model may be busy.');
+      setError('Failed to get recommendations. The AI model may be busy. Please try again.');
       console.error(err);
     } finally {
       setIsLoading(false);
@@ -184,11 +184,7 @@ export function CropSuitability({ onRecommendations }: CropSuitabilityProps) {
               />
             </div>
             <Button type="submit" disabled={isLoading}>
-              {isLoading ? (
-                <Icons.spinner className="animate-spin mr-2" />
-              ) : (
-                <Icons.search className="mr-2" />
-              )}
+              {isLoading && <Icons.spinner className="animate-spin mr-2" />}
               Get Recommendations
             </Button>
           </form>

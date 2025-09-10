@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Carousel, CarouselContent, CarouselItem, type CarouselApi } from "@/components/ui/carousel";
 import { getExpertSuggestions } from "@/app/actions";
@@ -10,6 +10,7 @@ import { Icons } from "./icons";
 import { Skeleton } from "./ui/skeleton";
 import Autoplay from "embla-carousel-autoplay";
 import { Alert, AlertDescription, AlertTitle } from "./ui/alert";
+import { Button } from "./ui/button";
 
 
 export function ExpertSuggestions() {
@@ -19,21 +20,23 @@ export function ExpertSuggestions() {
     const [api, setApi] = useState<CarouselApi>()
     const [current, setCurrent] = useState(0)
 
-    useEffect(() => {
-        const fetchSuggestions = async () => {
-            try {
-                const result = await getExpertSuggestions();
-                setSuggestions(result);
-            } catch (err) {
-                console.error("Failed to fetch expert suggestions:", err);
-                setError("Could not load suggestions. The AI model may be busy.");
-            } finally {
-                setLoading(false);
-            }
-        };
-
-        fetchSuggestions();
+    const fetchSuggestions = useCallback(async () => {
+        setLoading(true);
+        setError(null);
+        try {
+            const result = await getExpertSuggestions();
+            setSuggestions(result);
+        } catch (err) {
+            console.error("Failed to fetch expert suggestions:", err);
+            setError("Could not load suggestions. The AI model may be busy. Please try again.");
+        } finally {
+            setLoading(false);
+        }
     }, []);
+
+    useEffect(() => {
+        fetchSuggestions();
+    }, [fetchSuggestions]);
 
     useEffect(() => {
         if (!api) {
@@ -89,6 +92,7 @@ export function ExpertSuggestions() {
                         <AlertTitle>Error</AlertTitle>
                         <AlertDescription>{error}</AlertDescription>
                     </Alert>
+                    <Button onClick={fetchSuggestions} className="mt-4">Retry</Button>
                 </CardContent>
             </Card>
         )
@@ -105,41 +109,50 @@ export function ExpertSuggestions() {
                 </CardDescription>
             </CardHeader>
             <CardContent>
-                <Carousel 
-                    setApi={setApi}
-                    plugins={[
-                        Autoplay({
-                          delay: 5000,
-                          stopOnInteraction: true,
-                        }),
-                    ]}
-                >
-                    <CarouselContent>
-                        {suggestions?.map((suggestion, index) => {
-                            const Icon = Icons[suggestion.icon as keyof typeof Icons] || Icons.leaf;
-                            return (
-                                <CarouselItem key={index}>
-                                    <div className="flex items-start gap-4 p-1">
-                                        <Icon className="h-10 w-10 text-primary mt-1 flex-shrink-0" />
-                                        <div className="flex-1">
-                                            <h4 className="font-bold font-headline text-lg">{suggestion.title}</h4>
-                                            <p className="text-muted-foreground text-sm">{suggestion.suggestion}</p>
+                {suggestions && suggestions.length > 0 ? (
+                    <>
+                    <Carousel 
+                        setApi={setApi}
+                        plugins={[
+                            Autoplay({
+                              delay: 5000,
+                              stopOnInteraction: true,
+                            }),
+                        ]}
+                    >
+                        <CarouselContent>
+                            {suggestions?.map((suggestion, index) => {
+                                const Icon = Icons[suggestion.icon as keyof typeof Icons] || Icons.leaf;
+                                return (
+                                    <CarouselItem key={index}>
+                                        <div className="flex items-start gap-4 p-1">
+                                            <Icon className="h-10 w-10 text-primary mt-1 flex-shrink-0" />
+                                            <div className="flex-1">
+                                                <h4 className="font-bold font-headline text-lg">{suggestion.title}</h4>
+                                                <p className="text-muted-foreground text-sm">{suggestion.suggestion}</p>
+                                            </div>
                                         </div>
-                                    </div>
-                                </CarouselItem>
-                            )
-                        })}
-                    </CarouselContent>
-                </Carousel>
-                <div className="flex justify-center gap-2 mt-4">
-                    {suggestions?.map((_, i) => (
-                        <button
-                            key={i}
-                            onClick={() => api?.scrollTo(i)}
-                            className={`h-2 w-8 rounded-full ${i === current ? 'bg-primary' : 'bg-muted'}`}
-                        />
-                    ))}
-                </div>
+                                    </CarouselItem>
+                                )
+                            })}
+                        </CarouselContent>
+                    </Carousel>
+                    <div className="flex justify-center gap-2 mt-4">
+                        {suggestions?.map((_, i) => (
+                            <button
+                                key={i}
+                                onClick={() => api?.scrollTo(i)}
+                                className={`h-2 w-8 rounded-full ${i === current ? 'bg-primary' : 'bg-muted'}`}
+                            />
+                        ))}
+                    </div>
+                    </>
+                ) : (
+                    <div className="text-center text-muted-foreground py-8">
+                        <Icons.bot className="mx-auto h-12 w-12" />
+                        <p className="mt-4">No suggestions available right now.</p>
+                    </div>
+                )}
             </CardContent>
         </Card>
     );
