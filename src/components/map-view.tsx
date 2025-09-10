@@ -97,8 +97,8 @@ export function MapView() {
     if (mapRef.current && !mapInstanceRef.current) {
         mapInstanceRef.current = L.map(mapRef.current!).setView([20, 0], 2);
 
-        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-            attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+        L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+            attribution: 'Tiles &copy; Esri &mdash; Source: Esri, i-cubed, USDA, USGS, AEX, GeoEye, Getmapping, Aerogrid, IGN, IGP, UPR-EGP, and the GIS User Community'
         }).addTo(mapInstanceRef.current);
 
         worldCountries.forEach(country => {
@@ -136,10 +136,10 @@ export function MapView() {
     <Card className="h-full">
       <CardHeader>
         <CardTitle className="font-headline text-2xl flex items-center gap-2">
-          <Icons.globe /> World Map
+          <Icons.globe /> Satellite World Map
         </CardTitle>
         <CardDescription>
-          Click on a country marker to see live weather, soil conditions, and crop suggestions.
+          Explore the world with satellite imagery. Click on a country marker for agricultural data.
         </CardDescription>
       </CardHeader>
       <CardContent>
