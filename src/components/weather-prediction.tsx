@@ -179,8 +179,7 @@ export function WeatherPrediction() {
                         <TableHead>Location</TableHead>
                         <TableHead>Temp.</TableHead>
                         <TableHead>Conditions</TableHead>
-                        <TableHead>Humidity</TableHead>
-                        <TableHead>Wind</TableHead>
+                        <TableHead>Crop Suggestion</TableHead>
                         <TableHead>Recommendation</TableHead>
                     </TableRow>
                 </TableHeader>
@@ -190,8 +189,7 @@ export function WeatherPrediction() {
                             <TableCell className="font-medium">{prediction.location}</TableCell>
                             <TableCell>{prediction.temperature.toFixed(0)}°C</TableCell>
                             <TableCell>{prediction.conditions}</TableCell>
-                            <TableCell>{prediction.humidity}%</TableCell>
-                            <TableCell>{prediction.windSpeed} km/h</TableCell>
+                            <TableCell>{prediction.cropSuggestion}</TableCell>
                             <TableCell>{prediction.recommendation}</TableCell>
                         </TableRow>
                     ))}
@@ -203,5 +201,3 @@ export function WeatherPrediction() {
     </Card>
   );
 }
-
-    

@@ -1,5 +1,5 @@
 /**
- * @fileOverview Predicts weather for a list of locations.
+ * @fileOverview Predicts weather for a list of locations and suggests a crop.
  *
  * - predictWeather - A function that handles weather prediction for multiple locations.
  * - WeatherPredictionInput - The input type for the predictWeather function.
@@ -21,6 +21,7 @@ export const WeatherPredictionOutputSchema = z.object({
   humidity: z.number().describe('The predicted humidity percentage.'),
   windSpeed: z.number().describe('The predicted wind speed in km/h.'),
   recommendation: z.string().describe('A recommendation for farmers based on the weather forecast.'),
+  cropSuggestion: z.string().describe('A suitable crop to cultivate based on the weather forecast.'),
 });
 
 export const MultipleWeatherPredictionOutputSchema = z.array(WeatherPredictionOutputSchema);
@@ -35,7 +36,7 @@ const weatherPredictionPrompt = ai.definePrompt({
   name: 'weatherPredictionPrompt',
   input: {schema: z.object({location: z.string()})},
   output: {schema: WeatherPredictionOutputSchema},
-  prompt: `You are a weather forecasting AI for agricultural purposes. Provide a weather forecast for the given location. Include farming-specific recommendations.
+  prompt: `You are a weather forecasting AI for agricultural purposes. Provide a weather forecast for the given location. Include farming-specific recommendations and suggest a suitable crop for cultivation based on the weather.
 
 Location: {{{location}}}
 `,
