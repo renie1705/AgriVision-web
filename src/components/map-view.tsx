@@ -6,7 +6,7 @@ import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Icons } from "@/components/icons";
-import { Badge } from "@/components/ui/badge";
+import cropImageData from '@/lib/placeholder-images.json';
 
 // Leaflet's default icons don't work well with bundlers, so we fix the path.
 delete (L.Icon.Default.prototype as any)._getIconUrl;
@@ -16,6 +16,17 @@ L.Icon.Default.mergeOptions({
   iconUrl: 'https://unpkg.com/leaflet@1.7.1/dist/images/marker-icon.png',
   shadowUrl: 'https://unpkg.com/leaflet@1.7.1/dist/images/marker-shadow.png',
 });
+
+
+const createCropIcon = (imageUrl: string) => {
+    return L.icon({
+      iconUrl: imageUrl,
+      iconSize: [40, 40], // size of the icon
+      iconAnchor: [20, 40], // point of the icon which will correspond to marker's location
+      popupAnchor: [0, -40], // point from which the popup should open relative to the iconAnchor
+      className: 'rounded-full border-2 border-primary shadow-lg'
+    });
+};
 
 const indianStates = [
     { lat: 28.6139, lng: 77.2090, name: 'Delhi' },
@@ -73,14 +84,21 @@ export function MapView() {
                 .bindPopup(`<b>${state.name}</b>`);
         });
 
-        // Highlight a few key regions
-        L.marker([30.7333, 76.7794]).addTo(mapInstanceRef.current)
+        // Highlight a few key regions with crop images
+        const wheatIcon = createCropIcon(cropImageData.wheat.src);
+        L.marker([30.7333, 76.7794], {icon: wheatIcon}).addTo(mapInstanceRef.current!)
             .bindPopup('<b>Punjab</b><br>High cultivation of Wheat and Rice.').openPopup();
-        L.marker([22, 79]).addTo(mapInstanceRef.current)
+
+        const soybeanIcon = createCropIcon(cropImageData.soybean.src);
+        L.marker([22, 79], {icon: soybeanIcon}).addTo(mapInstanceRef.current!)
             .bindPopup('<b>Central India</b><br>High cultivation of Soybeans and Cotton.');
-        L.marker([19.0760, 72.8777]).addTo(mapInstanceRef.current)
+
+        const sugarcaneIcon = createCropIcon(cropImageData.sugarcane.src);
+        L.marker([19.0760, 72.8777], {icon: sugarcaneIcon}).addTo(mapInstanceRef.current!)
             .bindPopup('<b>Maharashtra</b><br>High cultivation of Sugarcane and Cotton.');
-        L.marker([14, 77]).addTo(mapInstanceRef.current)
+
+        const coconutIcon = createCropIcon(cropImageData.coconut.src);
+        L.marker([14, 77], {icon: coconutIcon}).addTo(mapInstanceRef.current!)
             .bindPopup('<b>Southern India</b><br>High cultivation of Rice, Spices, and Coconut.');
 
     }
