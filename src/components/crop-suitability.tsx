@@ -96,7 +96,11 @@ export function CropSuitability({ onRecommendations }: CropSuitabilityProps) {
         },
         (error) => {
             console.error(error);
-            toast({ title: "Geolocation Error", description: error.message, variant: "destructive" });
+            if (error.code === error.PERMISSION_DENIED) {
+                 toast({ title: "Location Access Denied", description: "Please enable location services in your browser or device settings to use this feature.", variant: "destructive" });
+            } else {
+                toast({ title: "Geolocation Error", description: error.message, variant: "destructive" });
+            }
             setIsLocating(false);
         }
     );
