@@ -9,7 +9,6 @@ import { OverviewCards } from "@/components/overview-cards";
 import { DataVisualization } from "@/components/data-visualization";
 import { MapViewLoader } from "@/components/map-view-loader";
 import { AiBot } from "@/components/ai-bot";
-import { WeatherPrediction } from "@/components/weather-prediction";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ExpertSuggestions } from "@/components/expert-suggestions";
 import { PlantHealth } from "@/components/plant-health";
@@ -81,7 +80,6 @@ export default function DashboardPage() {
                 <CropSuitability onRecommendations={setCropRecommendations} />
               </div>
               <div className="space-y-8">
-                <WeatherPrediction />
                 <DataVisualization cropRecommendations={cropRecommendations} />
               </div>
             </div>
