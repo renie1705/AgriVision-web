@@ -8,7 +8,6 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Icons } from "@/components/icons";
 import { getLocationData } from "@/app/actions";
 import type { LocationDataOutput } from "@/lib/schemas/location-data";
-import placeholderImages from "@/lib/placeholder-images.json";
 
 // Leaflet's default icons don't work well with bundlers, so we fix the path.
 delete (L.Icon.Default.prototype as any)._getIconUrl;
@@ -94,11 +93,17 @@ const createPopupContent = (title: string, data: LocationDataOutput | null, isLo
     `;
 };
 
+interface MapViewProps {
+    locations?: string[];
+}
 
-export function MapView() {
+export function MapView({ locations }: MapViewProps) {
   const mapRef = useRef<HTMLDivElement>(null);
   const mapInstanceRef = useRef<L.Map | null>(null);
+  const markersRef = useRef<L.Marker[]>([]);
+  const specialMarkersRef = useRef<L.Marker[]>([]);
 
+  // Initialize map
   useEffect(() => {
     if (mapRef.current && !mapInstanceRef.current) {
         mapInstanceRef.current = L.map(mapRef.current!).setView([22.5937, 78.9629], 5);
@@ -107,6 +112,7 @@ export function MapView() {
             attribution: 'Tiles &copy; Esri &mdash; Source: Esri, i-cubed, USDA, USGS, AEX, GeoEye, Getmapping, Aerogrid, IGN, IGP, UPR-EGP, and the GIS User Community'
         }).addTo(mapInstanceRef.current);
 
+        const newMarkers: L.Marker[] = [];
         indiaStates.forEach(state => {
             const icon = L.divIcon({
               className: 'custom-div-icon',
@@ -116,6 +122,7 @@ export function MapView() {
             });
 
             const marker = L.marker([state.lat, state.lng], { icon }).addTo(mapInstanceRef.current!);
+            newMarkers.push(marker);
             
             const popup = L.popup({ minWidth: 200 }).setContent(createPopupContent(state.name, null, false));
             marker.bindPopup(popup);
@@ -135,6 +142,7 @@ export function MapView() {
                 }
             });
         });
+        markersRef.current = newMarkers;
     }
 
     return () => {
@@ -145,6 +153,46 @@ export function MapView() {
     }
   }, []);
 
+  // Handle location updates
+  useEffect(() => {
+    const map = mapInstanceRef.current;
+    if (!map) return;
+
+    // Clear previous special markers
+    specialMarkersRef.current.forEach(marker => map.removeLayer(marker));
+    specialMarkersRef.current = [];
+
+    if (locations && locations.length > 0) {
+      const locationStates = indiaStates.filter(state => 
+        locations.some(loc => state.name.toLowerCase().includes(loc.toLowerCase()))
+      );
+
+      if (locationStates.length > 0) {
+        const bounds = L.latLngBounds(locationStates.map(s => [s.lat, s.lng]));
+        map.fitBounds(bounds, { padding: [50, 50] });
+
+        const specialIcon = L.icon({
+            iconUrl: 'https://unpkg.com/leaflet@1.7.1/dist/images/marker-icon.png',
+            iconRetinaUrl: 'https://unpkg.com/leaflet@1.7.1/dist/images/marker-icon-2x.png',
+            shadowUrl: 'https://unpkg.com/leaflet@1.7.1/dist/images/marker-shadow.png',
+            iconSize: [25, 41],
+            iconAnchor: [12, 41],
+            popupAnchor: [1, -34],
+            shadowSize: [41, 41],
+            className: 'hue-rotate-[240deg] saturate-200'
+        });
+
+        locationStates.forEach(state => {
+            const marker = L.marker([state.lat, state.lng], { icon: specialIcon }).addTo(map);
+            marker.bindPopup(`<b>${state.name}</b><br>Recommended for cultivation.`);
+            specialMarkersRef.current.push(marker);
+        });
+      }
+    }
+
+  }, [locations]);
+
+
   return (
     <Card className="h-full">
       <CardHeader>
@@ -152,7 +200,7 @@ export function MapView() {
           <Icons.globe /> Satellite Map of India
         </CardTitle>
         <CardDescription>
-          Explore India with satellite imagery. Click on a state marker for agricultural data.
+          Explore India with satellite imagery. Click on a state marker for agricultural data or use Crop Suitability to highlight regions.
         </CardDescription>
       </CardHeader>
       <CardContent>

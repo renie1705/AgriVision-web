@@ -43,7 +43,11 @@ const formSchema = z.object({
 
 type FormData = z.infer<typeof formSchema>;
 
-export function CropSuitability() {
+interface CropSuitabilityProps {
+  onRecommendations: (recommendations: CropSoilRecommendationsOutput | null) => void;
+}
+
+export function CropSuitability({ onRecommendations }: CropSuitabilityProps) {
   const [recommendations, setRecommendations] = useState<CropSoilRecommendationsOutput | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -60,6 +64,7 @@ export function CropSuitability() {
     setIsLoading(true);
     setError(null);
     setRecommendations(null);
+    onRecommendations(null);
 
     try {
       const locationsArray = data.locations.split(',').map(loc => loc.trim()).filter(Boolean);
@@ -68,6 +73,7 @@ export function CropSuitability() {
         locations: locationsArray,
       });
       setRecommendations(result);
+      onRecommendations(result);
     } catch (err) {
       setError('Failed to get recommendations. The AI model may be busy.');
       console.error(err);

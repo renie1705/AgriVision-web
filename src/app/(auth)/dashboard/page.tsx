@@ -3,7 +3,7 @@
 
 import { useAuth } from "@/hooks/use-auth";
 import { useRouter } from "next/navigation";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { Header } from "@/components/header";
 import { OverviewCards } from "@/components/overview-cards";
 import { YieldPrediction } from "@/components/yield-prediction";
@@ -15,11 +15,13 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { ExpertSuggestions } from "@/components/expert-suggestions";
 import { PlantHealth } from "@/components/plant-health";
 import { CropSuitability } from "@/components/crop-suitability";
+import type { CropSoilRecommendationsOutput } from "@/ai/flows/crop-soil-recommendations";
 
 
 export default function DashboardPage() {
   const { user, loading } = useAuth();
   const router = useRouter();
+  const [cropRecommendations, setCropRecommendations] = useState<CropSoilRecommendationsOutput | null>(null);
 
   useEffect(() => {
     if (!loading && !user) {
@@ -80,13 +82,13 @@ export default function DashboardPage() {
               <div className="lg:col-span-2 space-y-8">
                 <ExpertSuggestions />
                 <PlantHealth />
-                <CropSuitability />
+                <CropSuitability onRecommendations={setCropRecommendations} />
                 <WeatherPrediction />
-                <DataVisualization />
+                <DataVisualization cropRecommendations={cropRecommendations} />
               </div>
             </div>
             <div className="grid grid-cols-1">
-              <MapViewLoader />
+              <MapViewLoader locations={cropRecommendations?.map(r => r.location)} />
             </div>
           </div>
         </div>
