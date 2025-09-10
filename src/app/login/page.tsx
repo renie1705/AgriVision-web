@@ -46,7 +46,11 @@ export default function LoginPage() {
       }
       router.push('/dashboard');
     } catch (error: any) {
-      setAuthError(error.message);
+      if (error.code === 'auth/email-already-in-use') {
+        setAuthError('An account with this email already exists. Please log in.');
+      } else {
+        setAuthError(error.message);
+      }
     } finally {
       setIsLoading(false);
     }
