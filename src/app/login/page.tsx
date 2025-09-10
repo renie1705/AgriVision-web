@@ -58,7 +58,7 @@ export default function LoginPage() {
         } else if (error.code === 'auth/internal-error' || error.code === 'auth/requests-from-referer-are-blocked' || (error.message && error.message.includes('auth/requests-from-referer'))) {
             const currentUrl = window.location.origin;
             const link = `https://console.cloud.google.com/apis/credentials/key/${firebaseConfig.apiKey}?project=${firebaseConfig.projectId}`;
-            description = `Requests from the URL <strong>(${currentUrl})</strong> are being blocked. <br/><br/>To fix this, you must add this URL to the list of allowed referrers for your API key in the Google Cloud Console. <br/><br/><strong>API Key:</strong> ${firebaseConfig.apiKey} <br/><br/><a href="${link}" target="_blank" rel="noopener noreferrer" class="underline font-bold">Click here to go to the correct settings page and add the URL.</a>`;
+            description = `Requests from the URL <strong>(${currentUrl})</strong> are being blocked. This is a security setting on your API Key.<br/><br/><strong>To fix this:</strong><br/> 1. <a href="${link}" target="_blank" rel="noopener noreferrer" class="underline font-bold">Click here to go to your API key settings.</a><br/>2. Under "Authorised JavaScript origins", click "ADD URI".<br/>3. Paste the following URL: <strong>${currentUrl}</strong><br/>4. Click "Save".`;
         }
         setAuthError(description);
       } finally {
