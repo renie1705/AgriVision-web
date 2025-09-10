@@ -6,7 +6,6 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Header } from "@/components/header";
 import { OverviewCards } from "@/components/overview-cards";
-import { YieldPrediction } from "@/components/yield-prediction";
 import { DataVisualization } from "@/components/data-visualization";
 import { MapViewLoader } from "@/components/map-view-loader";
 import { AiBot } from "@/components/ai-bot";
@@ -75,14 +74,13 @@ export default function DashboardPage() {
         <div className="mx-auto max-w-7xl w-full">
           <div className="grid gap-8">
             <OverviewCards />
-            <div className="grid grid-cols-1 lg:grid-cols-5 gap-8 items-start">
-              <div className="lg:col-span-3">
-                <YieldPrediction />
-              </div>
-              <div className="lg:col-span-2 space-y-8">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-start">
+              <div className="space-y-8">
                 <ExpertSuggestions />
                 <PlantHealth />
                 <CropSuitability onRecommendations={setCropRecommendations} />
+              </div>
+              <div className="space-y-8">
                 <WeatherPrediction />
                 <DataVisualization cropRecommendations={cropRecommendations} />
               </div>
