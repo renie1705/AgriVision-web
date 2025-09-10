@@ -29,7 +29,7 @@ export async function chat(input: ChatInput) {
 }
 
 const weatherPredictionRequestSchema = z.object({
-  location: z.string().min(1, "Location is required"),
+  locations: z.array(z.string().min(1, "Location is required")),
 });
 
 export async function getWeatherPrediction(input: WeatherPredictionInput) {
@@ -39,3 +39,5 @@ export async function getWeatherPrediction(input: WeatherPredictionInput) {
   }
   return await predictWeatherFlow(parsedInput.data);
 }
+
+    

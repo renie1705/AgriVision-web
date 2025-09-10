@@ -1,7 +1,7 @@
 /**
- * @fileOverview Predicts weather based on location.
+ * @fileOverview Predicts weather for a list of locations.
  *
- * - predictWeather - A function that handles weather prediction.
+ * - predictWeather - A function that handles weather prediction for multiple locations.
  * - WeatherPredictionInput - The input type for the predictWeather function.
  * - WeatherPredictionOutput - The return type for the predictWeather function.
  */
@@ -10,7 +10,7 @@ import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
 
 export const WeatherPredictionInputSchema = z.object({
-  location: z.string().describe('The location for the weather forecast (e.g., "San Francisco, CA").'),
+  locations: z.array(z.string()).describe('The list of locations for the weather forecast (e.g., ["San Francisco, CA", "London, UK"]).'),
 });
 export type WeatherPredictionInput = z.infer<typeof WeatherPredictionInputSchema>;
 
@@ -22,15 +22,18 @@ export const WeatherPredictionOutputSchema = z.object({
   windSpeed: z.number().describe('The predicted wind speed in km/h.'),
   recommendation: z.string().describe('A recommendation for farmers based on the weather forecast.'),
 });
-export type WeatherPredictionOutput = z.infer<typeof WeatherPredictionOutputSchema>;
 
-export async function predictWeather(input: WeatherPredictionInput): Promise<WeatherPredictionOutput> {
+export const MultipleWeatherPredictionOutputSchema = z.array(WeatherPredictionOutputSchema);
+export type MultipleWeatherPredictionOutput = z.infer<typeof MultipleWeatherPredictionOutputSchema>;
+
+
+export async function predictWeather(input: WeatherPredictionInput): Promise<MultipleWeatherPredictionOutput> {
   return weatherPredictionFlow(input);
 }
 
 const weatherPredictionPrompt = ai.definePrompt({
   name: 'weatherPredictionPrompt',
-  input: {schema: WeatherPredictionInputSchema},
+  input: {schema: z.object({location: z.string()})},
   output: {schema: WeatherPredictionOutputSchema},
   prompt: `You are a weather forecasting AI for agricultural purposes. Provide a weather forecast for the given location. Include farming-specific recommendations.
 
@@ -42,10 +45,13 @@ const weatherPredictionFlow = ai.defineFlow(
   {
     name: 'weatherPredictionFlow',
     inputSchema: WeatherPredictionInputSchema,
-    outputSchema: WeatherPredictionOutputSchema,
+    outputSchema: MultipleWeatherPredictionOutputSchema,
   },
   async input => {
-    const {output} = await weatherPredictionPrompt(input);
-    return output!;
+    const promises = input.locations.map(location => weatherPredictionPrompt({location}));
+    const results = await Promise.all(promises);
+    return results.map(result => result.output!);
   }
 );
+
+    
