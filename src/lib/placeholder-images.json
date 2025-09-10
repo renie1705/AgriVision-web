@@ -27,5 +27,21 @@
     "coconut": {
       "src": "https://picsum.photos/seed/coconut/40/40",
       "hint": "coconut tree"
+    },
+    "hero": {
+        "src": "https://picsum.photos/seed/agri-hero/1200/800",
+        "hint": "modern agriculture technology"
+    },
+    "feature-1": {
+        "src": "https://picsum.photos/seed/feature1/600/400",
+        "hint": "farmer using tablet"
+    },
+    "feature-2": {
+        "src": "https://picsum.photos/seed/feature2/600/400",
+        "hint": "satellite farm view"
+    },
+    "feature-3": {
+        "src": "https://picsum.photos/seed/feature3/600/400",
+        "hint": "healthy plant leaves"
     }
 }

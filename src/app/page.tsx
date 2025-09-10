@@ -1,33 +1,9 @@
 
 'use client';
-import { useRouter } from 'next/navigation';
-import { useAuth } from '@/hooks/use-auth';
-import { useEffect } from 'react';
-import { Skeleton } from '@/components/ui/skeleton';
+import { LandingPage } from "@/components/landing-page";
 
 export default function Home() {
-  const { user, loading } = useAuth();
-  const router = useRouter();
-
-  useEffect(() => {
-    if (!loading) {
-      if (user) {
-        router.replace('/dashboard');
-      } else {
-        router.replace('/login');
-      }
-    }
-  }, [user, loading, router]);
-
   return (
-    <div className="flex flex-col items-center justify-center min-h-screen bg-background">
-        <div className="space-y-4">
-            <Skeleton className="h-12 w-12 rounded-full" />
-            <div className="space-y-2">
-                <Skeleton className="h-4 w-[250px]" />
-                <Skeleton className="h-4 w-[200px]" />
-            </div>
-        </div>
-    </div>
-  )
+    <LandingPage />
+  );
 }

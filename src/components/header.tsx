@@ -10,16 +10,20 @@ import { Avatar, AvatarFallback, AvatarImage } from "./ui/avatar";
 import { auth } from "@/lib/firebase";
 import { Skeleton } from "./ui/skeleton";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 
 export function Header() {
     const { user, loading } = useAuth();
+    const pathname = usePathname();
   
     const handleSignOut = async () => {
         await auth.signOut();
     };
 
+    const isLandingPage = pathname === '/';
+
   return (
-    <header className="bg-card border-b border-border shadow-sm">
+    <header className="bg-card border-b border-border shadow-sm sticky top-0 z-40">
       <div className="mx-auto max-w-7xl w-full px-4 md:px-6 lg:px-8 py-3 flex items-center justify-between gap-4">
         <Link href="/" className="flex items-center gap-2 md:gap-4">
             <Icons.logo className="h-8 w-8 text-primary" />
@@ -51,15 +55,25 @@ export function Header() {
                         </div>
                         </DropdownMenuLabel>
                         <DropdownMenuSeparator />
+                         <DropdownMenuItem asChild>
+                           <Link href="/dashboard">Dashboard</Link>
+                        </DropdownMenuItem>
+                        <DropdownMenuSeparator />
                         <DropdownMenuItem onClick={handleSignOut}>
                             Log out
                         </DropdownMenuItem>
                     </DropdownMenuContent>
                 </DropdownMenu>
             ) : (
-                <Button asChild>
-                    <Link href="/login">Login</Link>
-                </Button>
+                isLandingPage ? (
+                    <Button asChild>
+                        <Link href="/login">Get Started</Link>
+                    </Button>
+                ) : (
+                    <Button asChild>
+                        <Link href="/login">Login</Link>
+                    </Button>
+                )
             )}
         </div>
       </div>

@@ -1,3 +1,4 @@
+
 import {
   Leaf,
   Sprout,
@@ -25,6 +26,7 @@ import {
   LocateFixed,
   Mail,
   BookText,
+  PanelRight,
 } from "lucide-react";
 
 export type Icon = LucideIcon;
@@ -55,4 +57,5 @@ export const Icons = {
   locateFixed: LocateFixed,
   mail: Mail,
   bookText: BookText,
+  panelRight: PanelRight,
 };
