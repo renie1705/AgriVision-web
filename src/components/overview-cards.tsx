@@ -9,8 +9,13 @@ import type { LocationDataOutput } from "@/lib/schemas/location-data";
 import { Skeleton } from "./ui/skeleton";
 import { useToast } from "@/hooks/use-toast";
 import { Button } from "./ui/button";
+import { Dialog, DialogTrigger } from "@/components/ui/dialog";
+import { OverviewBrief } from "./overview-brief";
 
+
+type OverviewCardType = "crop" | "soil" | "weather" | "rainfall";
 type OverviewData = {
+  id: OverviewCardType;
   title: string;
   value: string;
   icon: React.ReactNode;
@@ -33,24 +38,28 @@ export function OverviewCards() {
       
       const overviewData: OverviewData[] = [
         {
+          id: "crop",
           title: "Crop Suggestion",
           value: locationData.cropSuggestion,
           icon: <Icons.sprout className="h-6 w-6 text-primary" />,
           description: `For ${locationData.location}`,
         },
         {
+          id: "soil",
           title: "Soil Health",
           value: locationData.soil.type,
           icon: <Icons.leaf className="h-6 w-6 text-primary" />,
           description: `Avg. pH: ${locationData.soil.ph.toFixed(1)}`,
         },
         {
+          id: "weather",
           title: "Weather Outlook",
           value: locationData.weather.conditions,
           icon: <Icons.sun className="h-6 w-6 text-primary" />,
           description: `Temp: ${locationData.weather.temperature.toFixed(0)}°C`,
         },
         {
+          id: "rainfall",
           title: "Annual Rainfall",
           value: `${locationData.rainfall} mm`,
           icon: <Icons.rain className="h-6 w-6 text-primary" />,
@@ -138,18 +147,23 @@ export function OverviewCards() {
   return (
     <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
       {data?.map((item) => (
-        <Card key={item.title}>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium font-body">
-              {item.title}
-            </CardTitle>
-            {item.icon}
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold font-headline">{item.value}</div>
-            <p className="text-xs text-muted-foreground">{item.description}</p>
-          </CardContent>
-        </Card>
+        <Dialog key={item.title}>
+            <DialogTrigger asChild>
+                <Card className="cursor-pointer hover:bg-muted/50 transition-colors">
+                    <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                        <CardTitle className="text-sm font-medium font-body">
+                        {item.title}
+                        </CardTitle>
+                        {item.icon}
+                    </CardHeader>
+                    <CardContent>
+                        <div className="text-2xl font-bold font-headline">{item.value}</div>
+                        <p className="text-xs text-muted-foreground">{item.description}</p>
+                    </CardContent>
+                </Card>
+            </DialogTrigger>
+            <OverviewBrief cardType={item.id} />
+        </Dialog>
       ))}
     </div>
   );
