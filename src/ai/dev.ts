@@ -5,3 +5,4 @@ import '@/ai/flows/yield-prediction.ts';
 import '@/ai/flows/personalized-insights.ts';
 import '@/ai/flows/chat.ts';
 import '@/ai/flows/weather-prediction.ts';
+import '@/ai/flows/tts.ts';

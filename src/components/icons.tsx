@@ -19,6 +19,7 @@ import {
   Send,
   type LucideIcon,
   Globe,
+  Mic,
 } from "lucide-react";
 
 export type Icon = LucideIcon;
@@ -41,4 +42,5 @@ export const Icons = {
   bot: Bot,
   message: MessageSquare,
   send: Send,
+  mic: Mic,
 };

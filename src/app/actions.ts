@@ -4,6 +4,7 @@ import { predictYield as predictYieldFlow, PredictYieldInput } from "@/ai/flows/
 import { getPersonalizedInsights as getPersonalizedInsightsFlow, PersonalizedInsightsInput } from "@/ai/flows/personalized-insights";
 import { chat as chatFlow, ChatInput } from "@/ai/flows/chat";
 import { predictWeather as predictWeatherFlow, WeatherPredictionInput } from "@/ai/flows/weather-prediction";
+import { textToSpeech as textToSpeechFlow, TextToSpeechInput } from "@/ai/flows/tts";
 import { yieldPredictionSchema } from "@/lib/schemas";
 import { z } from "zod";
 
@@ -40,4 +41,9 @@ export async function getWeatherPrediction(input: WeatherPredictionInput) {
   return await predictWeatherFlow(parsedInput.data);
 }
 
-    
+export async function textToSpeech(input: TextToSpeechInput) {
+    if (!input) {
+        throw new Error("Input text is required");
+    }
+    return await textToSpeechFlow(input);
+}

@@ -13,21 +13,34 @@ import {
 import { Input } from '@/components/ui/input';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Icons } from '@/components/icons';
-import { chat } from '@/app/actions';
+import { chat, textToSpeech } from '@/app/actions';
 import { cn } from '@/lib/utils';
 import { Avatar, AvatarFallback, AvatarImage } from './ui/avatar';
+import { useToast } from '@/hooks/use-toast';
 
 type Message = {
   role: 'user' | 'model';
   content: string;
+  audioDataUri?: string;
 };
+
+// Add SpeechRecognition to the window object
+declare global {
+  interface Window {
+    SpeechRecognition: any;
+    webkitSpeechRecognition: any;
+  }
+}
 
 export function AiBot() {
   const [isOpen, setIsOpen] = useState(false);
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState('');
   const [isLoading, setIsLoading] = useState(false);
+  const [isRecording, setIsRecording] = useState(false);
   const scrollAreaRef = useRef<HTMLDivElement>(null);
+  const recognitionRef = useRef<any>(null);
+  const { toast } = useToast();
 
   useEffect(() => {
     if (scrollAreaRef.current) {
@@ -37,6 +50,43 @@ export function AiBot() {
       });
     }
   }, [messages]);
+
+  useEffect(() => {
+    const SpeechRecognition =
+      window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (SpeechRecognition) {
+      recognitionRef.current = new SpeechRecognition();
+      recognitionRef.current.continuous = false;
+      recognitionRef.current.lang = 'en-US';
+      recognitionRef.current.interimResults = false;
+
+      recognitionRef.current.onstart = () => {
+        setIsRecording(true);
+      };
+
+      recognitionRef.current.onend = () => {
+        setIsRecording(false);
+      };
+
+
+      recognitionRef.current.onresult = (event: any) => {
+        const transcript = event.results[0][0].transcript;
+        setInput(transcript);
+        // Automatically submit the form after transcript is received
+        handleSubmit(null, transcript);
+      };
+
+      recognitionRef.current.onerror = (event: any) => {
+        console.error('Speech recognition error', event.error);
+        setIsRecording(false);
+        toast({
+          title: 'Voice Error',
+          description: `An error occurred with voice recognition: ${event.error}`,
+          variant: 'destructive'
+        });
+      };
+    }
+  }, [toast]);
 
   const handleToggle = () => {
     setIsOpen(prev => !prev);
@@ -50,18 +100,36 @@ export function AiBot() {
     }
   };
 
-  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    if (!input.trim() || isLoading) return;
+  const handleMicClick = () => {
+    if (!recognitionRef.current) {
+        toast({
+            title: 'Voice Not Supported',
+            description: "Your browser doesn't support voice recognition.",
+            variant: 'destructive'
+        })
+        return;
+    }
+    if (isRecording) {
+      recognitionRef.current.stop();
+    } else {
+      recognitionRef.current.start();
+    }
+  };
 
-    const userMessage: Message = { role: 'user', content: input };
+  const handleSubmit = async (e?: React.FormEvent<HTMLFormElement>, voiceInput?: string) => {
+    if (e) e.preventDefault();
+    const currentInput = voiceInput || input;
+    if (!currentInput.trim() || isLoading) return;
+
+    const userMessage: Message = { role: 'user', content: currentInput };
     setMessages(prev => [...prev, userMessage]);
     setInput('');
     setIsLoading(true);
 
     try {
-      const response = await chat({ history: [...messages, userMessage] });
-      setMessages(prev => [...prev, { role: 'model', content: response }]);
+      const responseText = await chat({ history: [...messages, userMessage] });
+      const { audioDataUri } = await textToSpeech(responseText);
+      setMessages(prev => [...prev, { role: 'model', content: responseText, audioDataUri }]);
     } catch (error) {
       setMessages(prev => [
         ...prev,
@@ -129,7 +197,10 @@ export function AiBot() {
                             : 'bg-muted'
                         )}
                       >
-                        {message.content}
+                        <p>{message.content}</p>
+                        {message.audioDataUri && (
+                            <audio controls autoPlay src={message.audioDataUri} className="w-full mt-2 h-8" />
+                        )}
                       </div>
                     </div>
                   ))}
@@ -149,10 +220,13 @@ export function AiBot() {
                 <Input
                   value={input}
                   onChange={e => setInput(e.target.value)}
-                  placeholder="Ask a question..."
+                  placeholder={isRecording ? "Listening..." : "Ask a question..."}
                   disabled={isLoading}
                 />
-                <Button type="submit" size="icon" disabled={isLoading}>
+                 <Button type="button" size="icon" onClick={handleMicClick} variant={isRecording ? 'destructive' : 'ghost'} disabled={isLoading}>
+                  <Icons.mic className="h-4 w-4" />
+                </Button>
+                <Button type="submit" size="icon" disabled={isLoading || !input.trim()}>
                   <Icons.send className="h-4 w-4" />
                 </Button>
               </form>
