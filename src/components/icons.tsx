@@ -43,4 +43,5 @@ export const Icons = {
   message: MessageSquare,
   send: Send,
   mic: Mic,
+  globe: Globe,
 };

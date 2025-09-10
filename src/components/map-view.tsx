@@ -6,9 +6,8 @@ import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Icons } from "@/components/icons";
-import cropImageData from '@/lib/placeholder-images.json';
 import { getLocationData } from "@/app/actions";
-import type { LocationDataOutput } from "@/ai/flows/location-data";
+import type { LocationDataOutput } from "@/lib/schemas/location-data";
 
 // Leaflet's default icons don't work well with bundlers, so we fix the path.
 delete (L.Icon.Default.prototype as any)._getIconUrl;
@@ -19,55 +18,41 @@ L.Icon.Default.mergeOptions({
   shadowUrl: 'https://unpkg.com/leaflet@1.7.1/dist/images/marker-shadow.png',
 });
 
-
-const createCropIcon = (imageUrl: string) => {
-    return L.icon({
-      iconUrl: imageUrl,
-      iconSize: [40, 40], // size of the icon
-      iconAnchor: [20, 40], // point of the icon which will correspond to marker's location
-      popupAnchor: [0, -40], // point from which the popup should open relative to the iconAnchor
-      className: 'rounded-full border-2 border-primary shadow-lg'
-    });
-};
-
-const indianStates = [
-    { lat: 28.6139, lng: 77.2090, name: 'Delhi' },
-    { lat: 19.0760, lng: 72.8777, name: 'Maharashtra' },
-    { lat: 28.6692, lng: 77.4538, name: 'Uttar Pradesh' },
-    { lat: 22.5726, lng: 88.3639, name: 'West Bengal' },
-    { lat: 26.8467, lng: 80.9462, name: 'Rajasthan' },
-    { lat: 23.0225, lng: 72.5714, name: 'Gujarat' },
-    { lat: 12.9716, lng: 77.5946, name: 'Karnataka' },
-    { lat: 25.0961, lng: 85.3131, name: 'Bihar' },
-    { lat: 17.3850, lng: 78.4867, name: 'Telangana' },
-    { lat: 13.0827, lng: 80.2707, name: 'Tamil Nadu' },
-    { lat: 23.2599, lng: 77.4126, name: 'Madhya Pradesh' },
-    { lat: 8.5241, lng: 76.9366, name: 'Kerala' },
-    { lat: 30.7333, lng: 76.7794, name: 'Punjab' },
-    { lat: 29.9457, lng: 78.1642, name: 'Haryana' },
-    { lat: 17.9689, lng: 79.5941, name: 'Andhra Pradesh' },
-    { lat: 20.2961, lng: 85.8245, name: 'Odisha' },
-    { lat: 23.8315, lng: 91.2868, name: 'Tripura' },
-    { lat: 34.0837, lng: 74.7973, name: 'Jammu and Kashmir' },
-    { lat: 26.1445, lng: 91.7362, name: 'Assam' },
-    { lat: 23.7104, lng: 92.7176, name: 'Mizoram' },
-    { lat: 31.1048, lng: 77.1734, name: 'Himachal Pradesh' },
-    { lat: 30.0668, lng: 79.0193, name: 'Uttarakhand' },
-    { lat: 21.2787, lng: 81.8661, name: 'Chhattisgarh' },
-    { lat: 23.6102, lng: 85.2799, name: 'Jharkhand' },
-    { lat: 24.6637, lng: 93.9063, name: 'Manipur' },
-    { lat: 25.5764, lng: 91.8933, name: 'Meghalaya' },
-    { lat: 27.0259, lng: 93.5982, name: 'Arunachal Pradesh' },
-    { lat: 25.6750, lng: 94.1116, name: 'Nagaland' },
-    { lat: 27.5330, lng: 88.5122, name: 'Sikkim' },
-    { lat: 15.2993, lng: 74.1240, name: 'Goa' },
-    { lat: 11.9416, lng: 79.8083, name: 'Puducherry' },
-    { lat: 10.5937, lng: 72.6417, name: 'Lakshadweep' },
-    { lat: 11.7401, lng: 92.6586, name: 'Andaman and Nicobar Islands' },
-    { lat: 30.7333, lng: 76.7794, name: 'Chandigarh' },
-    { lat: 20.4283, lng: 85.9821, name: 'Dadra and Nagar Haveli and Daman and Diu' },
-    { lat: 34.1678, lng: 77.5771, name: 'Ladakh' },
+const worldCountries = [
+    { lat: 35.8617, lng: 104.1954, name: 'China' },
+    { lat: 20.5937, lng: 78.9629, name: 'India' },
+    { lat: 38.9637, lng: 35.2433, name: 'Turkey' },
+    { lat: 33.8232, lng: -116.5453, name: 'United States' },
+    { lat: 23.6345, lng: -102.5528, name: 'Mexico' },
+    { lat: -14.2350, lng: -51.9253, name: 'Brazil' },
+    { lat: 61.5240, lng: 105.3188, name: 'Russia' },
+    { lat: -25.2744, lng: 133.7751, name: 'Australia' },
+    { lat: 51.1657, lng: 10.4515, name: 'Germany' },
+    { lat: 55.3781, lng: -3.4360, name: 'United Kingdom' },
+    { lat: 46.2276, lng: 2.2137, name: 'France' },
+    { lat: 36.2048, lng: 138.2529, name: 'Japan' },
+    { lat: 35.9078, lng: 127.7669, name: 'South Korea' },
+    { lat: 28.0339, lng: 1.6596, name: 'Algeria' },
+    { lat: -30.5595, lng: 22.9375, name: 'South Africa' },
+    { lat: 23.8859, lng: 45.0792, name: 'Saudi Arabia' },
+    { lat: -12.0464, lng: -77.0428, name: 'Peru' },
+    { lat: -38.4161, lng: -63.6167, name: 'Argentina' },
+    { lat: 56.1304, lng: -106.3468, name: 'Canada' },
+    { lat: 6.6111, lng: 20.9394, name: 'Central African Republic' },
+    { lat: 9.0820, lng: 8.6753, name: 'Nigeria' },
+    { lat: 26.8206, lng: 30.8025, name: 'Egypt' },
+    { lat: 39.0742, lng: 21.8243, name: 'Greece' },
+    { lat: 60.1282, lng: 18.6435, name: 'Sweden' },
+    { lat: 40.4637, lng: -3.7492, name: 'Spain' },
+    { lat: 41.8719, lng: 12.5674, name: 'Italy' },
+    { lat: 48.3794, lng: 31.1656, name: 'Ukraine' },
+    { lat: 51.5072, lng: -0.1276, name: 'United Kingdom' },
+    { lat: 25.276987, lng: 55.296249, name: 'United Arab Emirates' },
+    { lat: -33.9249, lng: 18.4241, name: 'South Africa' },
+    { lat: 1.3521, lng: 103.8198, name: 'Singapore' },
+    { lat: -40.9006, lng: 174.8860, name: 'New Zealand' },
 ];
+
 
 const createPopupContent = (title: string, data: LocationDataOutput | null, isLoading: boolean) => {
     if (isLoading) {
@@ -110,51 +95,33 @@ export function MapView() {
 
   useEffect(() => {
     if (mapRef.current && !mapInstanceRef.current) {
-        mapInstanceRef.current = L.map(mapRef.current!).setView([22.5937, 78.9629], 4.5);
+        mapInstanceRef.current = L.map(mapRef.current!).setView([20, 0], 2);
 
         L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
             attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
         }).addTo(mapInstanceRef.current);
 
-        indianStates.forEach(state => {
-            const marker = L.marker([state.lat, state.lng]).addTo(mapInstanceRef.current!);
+        worldCountries.forEach(country => {
+            const marker = L.marker([country.lat, country.lng]).addTo(mapInstanceRef.current!);
             
-            const popup = L.popup({ minWidth: 200 }).setContent(createPopupContent(state.name, null, false));
+            const popup = L.popup({ minWidth: 200 }).setContent(createPopupContent(country.name, null, false));
             marker.bindPopup(popup);
 
             marker.on('click', async () => {
-                popup.setContent(createPopupContent(state.name, null, true));
+                popup.setContent(createPopupContent(country.name, null, true));
                 popup.update();
 
                 try {
-                    const data = await getLocationData({ location: state.name });
-                    popup.setContent(createPopupContent(state.name, data, false));
+                    const data = await getLocationData({ location: country.name });
+                    popup.setContent(createPopupContent(country.name, data, false));
                     popup.update();
                 } catch (error) {
                     console.error("Failed to get location data:", error);
-                    popup.setContent(`<h3 class="font-headline text-lg">${state.name}</h3><p class="text-destructive">Could not load data.</p>`);
+                    popup.setContent(`<h3 class="font-headline text-lg">${country.name}</h3><p class="text-destructive">Could not load data.</p>`);
                     popup.update();
                 }
             });
         });
-
-        // Highlight a few key regions with crop images
-        const wheatIcon = createCropIcon(cropImageData.wheat.src);
-        L.marker([30.7333, 76.7794], {icon: wheatIcon}).addTo(mapInstanceRef.current!)
-            .bindPopup('<b>Punjab</b><br>High cultivation of Wheat and Rice.').openPopup();
-
-        const soybeanIcon = createCropIcon(cropImageData.soybean.src);
-        L.marker([22, 79], {icon: soybeanIcon}).addTo(mapInstanceRef.current!)
-            .bindPopup('<b>Central India</b><br>High cultivation of Soybeans and Cotton.');
-
-        const sugarcaneIcon = createCropIcon(cropImageData.sugarcane.src);
-        L.marker([19.0760, 72.8777], {icon: sugarcaneIcon}).addTo(mapInstanceRef.current!)
-            .bindPopup('<b>Maharashtra</b><br>High cultivation of Sugarcane and Cotton.');
-
-        const coconutIcon = createCropIcon(cropImageData.coconut.src);
-        L.marker([14, 77], {icon: coconutIcon}).addTo(mapInstanceRef.current!)
-            .bindPopup('<b>Southern India</b><br>High cultivation of Rice, Spices, and Coconut.');
-
     }
 
     return () => {
@@ -169,10 +136,10 @@ export function MapView() {
     <Card className="h-full">
       <CardHeader>
         <CardTitle className="font-headline text-2xl flex items-center gap-2">
-          <Icons.map /> India Crop Cultivation
+          <Icons.globe /> World Map
         </CardTitle>
         <CardDescription>
-          Click on a state marker to see live weather, soil conditions, and crop suggestions.
+          Click on a country marker to see live weather, soil conditions, and crop suggestions.
         </CardDescription>
       </CardHeader>
       <CardContent>
