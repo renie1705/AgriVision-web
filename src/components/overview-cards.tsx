@@ -7,6 +7,7 @@ import { Icons } from "@/components/icons";
 import { getLocationData } from "@/app/actions";
 import type { LocationDataOutput } from "@/lib/schemas/location-data";
 import { Skeleton } from "./ui/skeleton";
+import { useToast } from "@/hooks/use-toast";
 
 type OverviewData = {
   title: string;
@@ -18,21 +19,46 @@ type OverviewData = {
 export function OverviewCards() {
   const [data, setData] = useState<OverviewData[] | null>(null);
   const [loading, setLoading] = useState(true);
+  const [locationError, setLocationError] = useState<string | null>(null);
+  const { toast } = useToast();
 
   useEffect(() => {
-    const fetchData = async () => {
+    const fetchLocationAndData = () => {
+      if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition(
+          async (position) => {
+            const { latitude, longitude } = position.coords;
+            await fetchData(`Your Location`, { latitude, longitude });
+          },
+          (error) => {
+            console.warn(`Geolocation error: ${error.message}`);
+            toast({
+              title: "Location Access Denied",
+              description: "Showing data for Delhi, India instead.",
+              variant: "destructive"
+            });
+            fetchData("Delhi, India");
+          }
+        );
+      } else {
+        console.warn("Geolocation is not supported by this browser.");
+        fetchData("Delhi, India");
+      }
+    };
+
+    const fetchData = async (locationName: string, coords?: { latitude: number; longitude: number; }) => {
       try {
         setLoading(true);
-        // Using a default location for demonstration purposes.
-        // This could be replaced with user's location in a real app.
-        const locationData: LocationDataOutput = await getLocationData({ location: "Delhi, India" });
+        const locationData: LocationDataOutput = await getLocationData(
+            coords ? { latitude: coords.latitude, longitude: coords.longitude } : { location: locationName }
+        );
         
         const overviewData: OverviewData[] = [
           {
             title: "Crop Suggestion",
             value: locationData.cropSuggestion,
             icon: <Icons.sprout className="h-6 w-6 text-primary" />,
-            description: "For Delhi, India",
+            description: `For ${locationName}`,
           },
           {
             title: "Soil Health",
@@ -56,7 +82,6 @@ export function OverviewCards() {
         setData(overviewData);
       } catch (error) {
         console.error("Failed to fetch overview data:", error);
-        // Set default data on error
         setData([
             { title: "Avg. Yield", value: "N/A", icon: <Icons.sprout className="h-6 w-6 text-primary" />, description: "Could not load data" },
             { title: "Soil Health", value: "N/A", icon: <Icons.leaf className="h-6 w-6 text-primary" />, description: "Could not load data" },
@@ -68,8 +93,8 @@ export function OverviewCards() {
       }
     };
 
-    fetchData();
-  }, []);
+    fetchLocationAndData();
+  }, [toast]);
 
   if (loading) {
     return (

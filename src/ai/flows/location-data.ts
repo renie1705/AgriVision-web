@@ -25,7 +25,12 @@ const prompt = ai.definePrompt({
   3. Average annual rainfall.
   4. A primary crop suggestion suitable for these conditions.
 
-  Location: {{{location}}}`,
+  {{#if location}}
+  Location: {{{location}}}
+  {{else if latitude and longitude}}
+  Location: at latitude {{{latitude}}} and longitude {{{longitude}}}
+  {{/if}}
+  `,
 });
 
 const locationDataFlow = ai.defineFlow(

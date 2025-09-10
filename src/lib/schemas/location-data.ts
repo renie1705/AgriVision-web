@@ -1,7 +1,11 @@
 import {z} from 'genkit';
 
 export const LocationDataInputSchema = z.object({
-  location: z.string().describe('The geographical location (e.g., "Punjab, India").'),
+  location: z.string().optional().describe('The geographical location (e.g., "Punjab, India").'),
+  latitude: z.number().optional().describe('The latitude.'),
+  longitude: z.number().optional().describe('The longitude.'),
+}).refine(data => data.location || (data.latitude !== undefined && data.longitude !== undefined), {
+    message: "Either location or both latitude and longitude must be provided."
 });
 export type LocationDataInput = z.infer<typeof LocationDataInputSchema>;
 

@@ -10,7 +10,7 @@ import { getLocationData as getLocationDataFlow } from "@/ai/flows/location-data
 import { yieldPredictionSchema } from "@/lib/schemas";
 import { z } from "zod";
 import type { SoilAnalysisInput } from "@/lib/schemas/soil-analysis";
-import type { LocationDataInput } from "@/lib/schemas/location-data";
+import { LocationDataInputSchema, type LocationDataInput } from "@/lib/schemas/location-data";
 
 export async function predictYield(input: PredictYieldInput) {
     const parsedInput = yieldPredictionSchema.safeParse(input);
@@ -60,8 +60,9 @@ export async function analyzeSoilFromPhoto(input: SoilAnalysisInput) {
 }
 
 export async function getLocationData(input: LocationDataInput) {
-    if (!input.location) {
-        throw new Error("Location is required");
+    const parsedInput = LocationDataInputSchema.safeParse(input);
+    if (!parsedInput.success) {
+        throw new Error("Invalid input");
     }
-    return await getLocationDataFlow(input);
+    return await getLocationDataFlow(parsedInput.data);
 }
