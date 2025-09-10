@@ -27,8 +27,10 @@ const prompt = ai.definePrompt({
 
   {{#if location}}
   Location: {{{location}}}
-  {{else if latitude and longitude}}
+  {{else}}
+  {{#if latitude}}
   Location: at latitude {{{latitude}}} and longitude {{{longitude}}}
+  {{/if}}
   {{/if}}
   `,
 });
