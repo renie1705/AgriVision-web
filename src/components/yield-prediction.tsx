@@ -1,10 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { predictYield, getPersonalizedInsights } from "@/app/actions";
+import { predictYield, getPersonalizedInsights, analyzeSoilFromPhoto } from "@/app/actions";
 import type { PredictYieldOutput } from "@/ai/flows/yield-prediction";
 import type { PersonalizedInsightsOutput } from "@/ai/flows/personalized-insights";
 import { yieldPredictionSchema } from "@/lib/schemas";
@@ -30,6 +30,7 @@ import { Icons } from "@/components/icons";
 import { Separator } from "@/components/ui/separator";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Skeleton } from "./ui/skeleton";
+import { useToast } from "@/hooks/use-toast";
 
 type FormData = z.infer<typeof yieldPredictionSchema>;
 
@@ -39,7 +40,10 @@ export function YieldPrediction() {
     null
   );
   const [isLoading, setIsLoading] = useState(false);
+  const [isAnalyzingSoil, setIsAnalyzingSoil] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const soilPhotoInputRef = useRef<HTMLInputElement>(null);
+  const { toast } = useToast();
 
   const form = useForm<FormData>({
     resolver: zodResolver(yieldPredictionSchema),
@@ -57,6 +61,44 @@ export function YieldPrediction() {
       historicalCropYield: 4.0,
     },
   });
+
+  const handleSoilPhotoUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+
+    setIsAnalyzingSoil(true);
+    setError(null);
+    const reader = new FileReader();
+    reader.readAsDataURL(file);
+    reader.onload = async () => {
+      try {
+        const photoDataUri = reader.result as string;
+        const soilData = await analyzeSoilFromPhoto({ photoDataUri });
+        form.setValue("soilPh", soilData.soilPh);
+        form.setValue("soilNitrogen", soilData.soilNitrogen);
+        form.setValue("soilPhosphorus", soilData.soilPhosphorus);
+        form.setValue("soilPotassium", soilData.soilPotassium);
+        form.setValue("soilMoisture", soilData.soilMoisture);
+        toast({
+            title: "Soil Analysis Complete",
+            description: "The soil data has been filled in automatically.",
+        });
+      } catch (err) {
+        setError("Failed to analyze soil photo. Please try again.");
+        console.error(err);
+      } finally {
+        setIsAnalyzingSoil(false);
+        if (soilPhotoInputRef.current) {
+            soilPhotoInputRef.current.value = "";
+        }
+      }
+    };
+    reader.onerror = (error) => {
+        setError("Failed to read file.");
+        console.error(error);
+        setIsAnalyzingSoil(false);
+    }
+  };
 
   const onSubmit = async (data: FormData) => {
     setIsLoading(true);
@@ -115,7 +157,7 @@ export function YieldPrediction() {
         </CardTitle>
         <CardDescription>
           Enter your farm's data to predict crop yield and receive personalized
-          recommendations. You can also upload a CSV to pre-fill the form.
+          recommendations. You can also analyze a soil photo to pre-fill the form.
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -155,7 +197,20 @@ export function YieldPrediction() {
                   />
                 </div>
                 
-                <h3 className="font-headline text-lg pt-2">Soil Features</h3>
+                <div className="flex justify-between items-center pt-2">
+                    <h3 className="font-headline text-lg">Soil Features</h3>
+                    <Button type="button" variant="outline" size="sm" onClick={() => soilPhotoInputRef.current?.click()} disabled={isAnalyzingSoil}>
+                        {isAnalyzingSoil ? <Icons.spinner className="mr-2 animate-spin" /> : <Icons.upload className="mr-2" />}
+                        Analyze Photo
+                    </Button>
+                    <input
+                      type="file"
+                      ref={soilPhotoInputRef}
+                      className="hidden"
+                      accept="image/*"
+                      onChange={handleSoilPhotoUpload}
+                    />
+                </div>
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
                     {Object.keys(yieldPredictionSchema.shape).map(key => {
                         if (key.startsWith('soil')) {
@@ -168,7 +223,7 @@ export function YieldPrediction() {
                                     <FormItem>
                                         <FormLabel className="text-xs capitalize">{key.replace('soil', '')} {key.includes('Ph') ? '' : key.includes('Moisture') ? '(%)' : ''}</FormLabel>
                                         <FormControl>
-                                        <Input type="number" {...field} />
+                                        <Input type="number" {...field} disabled={isAnalyzingSoil}/>
                                         </FormControl>
                                     </FormItem>
                                     )}
@@ -204,7 +259,7 @@ export function YieldPrediction() {
                 </div>
 
                 <div className="flex flex-wrap gap-4 pt-4">
-                    <Button type="submit" disabled={isLoading} className="bg-primary hover:bg-primary/90">
+                    <Button type="submit" disabled={isLoading || isAnalyzingSoil} className="bg-primary hover:bg-primary/90">
                         {isLoading ? (
                             <>
                             <Icons.spinner className="mr-2 h-4 w-4 animate-spin" />
@@ -216,23 +271,20 @@ export function YieldPrediction() {
                             </>
                         )}
                     </Button>
-                    <Button type="button" variant="outline" disabled>
-                        <Icons.upload className="mr-2 h-4 w-4" /> Upload CSV
-                    </Button>
                 </div>
               </form>
             </Form>
           </div>
           <div className="border-l border-border pl-8">
             <h3 className="font-headline text-xl mb-4">Results</h3>
-            {isLoading && <ResultSkeleton />}
+            {(isLoading || isAnalyzingSoil) && <ResultSkeleton />}
             {error && (
               <Alert variant="destructive">
                 <AlertTitle>Error</AlertTitle>
                 <AlertDescription>{error}</AlertDescription>
               </Alert>
             )}
-            {!isLoading && !error && !prediction && !insights && (
+            {!isLoading && !isAnalyzingSoil && !error && !prediction && !insights && (
                 <div className="text-center text-muted-foreground py-16">
                     <Icons.leaf className="mx-auto h-12 w-12" />
                     <p className="mt-4">Your prediction results will appear here.</p>

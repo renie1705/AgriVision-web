@@ -5,6 +5,7 @@ import { getPersonalizedInsights as getPersonalizedInsightsFlow, PersonalizedIns
 import { chat as chatFlow, ChatInput } from "@/ai/flows/chat";
 import { predictWeather as predictWeatherFlow, WeatherPredictionInput } from "@/ai/flows/weather-prediction";
 import { textToSpeech as textToSpeechFlow, TextToSpeechInput } from "@/ai/flows/tts";
+import { analyzeSoilFromPhoto as analyzeSoilFromPhotoFlow, SoilAnalysisInput } from "@/ai/flows/soil-analysis";
 import { yieldPredictionSchema } from "@/lib/schemas";
 import { z } from "zod";
 
@@ -46,4 +47,11 @@ export async function textToSpeech(input: TextToSpeechInput) {
         throw new Error("Input text is required");
     }
     return await textToSpeechFlow(input);
+}
+
+export async function analyzeSoilFromPhoto(input: SoilAnalysisInput) {
+    if (!input.photoDataUri) {
+        throw new Error("Photo data URI is required");
+    }
+    return await analyzeSoilFromPhotoFlow(input);
 }
