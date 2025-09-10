@@ -8,7 +8,6 @@ import { Header } from "@/components/header";
 import { OverviewCards } from "@/components/overview-cards";
 import { YieldPrediction } from "@/components/yield-prediction";
 import { DataVisualization } from "@/components/data-visualization";
-import { PlantingCalendar } from "@/components/planting-calendar";
 import { MapViewLoader } from "@/components/map-view-loader";
 import { AiBot } from "@/components/ai-bot";
 import { WeatherPrediction } from "@/components/weather-prediction";
@@ -78,13 +77,8 @@ export default function DashboardPage() {
                 <WeatherPrediction />
               </div>
             </div>
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
-              <div className="lg:col-span-2">
-                <MapViewLoader />
-              </div>
-              <div>
-                <PlantingCalendar />
-              </div>
+            <div className="grid grid-cols-1">
+              <MapViewLoader />
             </div>
           </div>
         </div>
