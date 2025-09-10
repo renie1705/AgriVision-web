@@ -6,6 +6,7 @@ import { chat as chatFlow, ChatInput } from "@/ai/flows/chat";
 import { predictWeather as predictWeatherFlow, WeatherPredictionInput } from "@/ai/flows/weather-prediction";
 import { textToSpeech as textToSpeechFlow, TextToSpeechInput } from "@/ai/flows/tts";
 import { analyzeSoilFromPhoto as analyzeSoilFromPhotoFlow } from "@/ai/flows/soil-analysis";
+import { getLocationData as getLocationDataFlow, LocationDataInput } from "@/ai/flows/location-data";
 import { yieldPredictionSchema } from "@/lib/schemas";
 import { z } from "zod";
 import type { SoilAnalysisInput } from "@/lib/schemas/soil-analysis";
@@ -55,4 +56,11 @@ export async function analyzeSoilFromPhoto(input: SoilAnalysisInput) {
         throw new Error("Photo data URI is required");
     }
     return await analyzeSoilFromPhotoFlow(input);
+}
+
+export async function getLocationData(input: LocationDataInput) {
+    if (!input.location) {
+        throw new Error("Location is required");
+    }
+    return await getLocationDataFlow(input);
 }

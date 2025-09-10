@@ -7,6 +7,8 @@ import "leaflet/dist/leaflet.css";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Icons } from "@/components/icons";
 import cropImageData from '@/lib/placeholder-images.json';
+import { getLocationData } from "@/app/actions";
+import type { LocationDataOutput } from "@/ai/flows/location-data";
 
 // Leaflet's default icons don't work well with bundlers, so we fix the path.
 delete (L.Icon.Default.prototype as any)._getIconUrl;
@@ -67,6 +69,41 @@ const indianStates = [
     { lat: 34.1678, lng: 77.5771, name: 'Ladakh' },
 ];
 
+const createPopupContent = (title: string, data: LocationDataOutput | null, isLoading: boolean) => {
+    if (isLoading) {
+        return `
+            <div class="w-48">
+                <h3 class="font-headline text-lg mb-2">${title}</h3>
+                <div class="space-y-2">
+                    <div class="h-4 bg-muted rounded-md animate-pulse w-3/4"></div>
+                    <div class="h-4 bg-muted rounded-md animate-pulse w-1/2"></div>
+                    <div class="h-4 bg-muted rounded-md animate-pulse w-full"></div>
+                </div>
+            </div>
+        `;
+    }
+
+    if (!data) {
+         return `
+            <h3 class="font-headline text-lg">${title}</h3>
+            <p>Click to fetch data.</p>
+        `;
+    }
+
+    return `
+        <div class="w-64 space-y-2">
+            <h3 class="font-headline text-lg text-primary">${title}</h3>
+            <div class="text-sm">
+                <p><strong>Weather:</strong> ${data.weather.conditions}, ${data.weather.temperature.toFixed(0)}°C</p>
+                <p><strong>Rainfall:</strong> ${data.rainfall} mm</p>
+                <p><strong>Soil:</strong> ${data.soil.type}, pH ${data.soil.ph.toFixed(1)}</p>
+                <p class="mt-2 pt-2 border-t border-border"><strong>Suggestion:</strong> ${data.cropSuggestion}</p>
+            </div>
+        </div>
+    `;
+};
+
+
 export function MapView() {
   const mapRef = useRef<HTMLDivElement>(null);
   const mapInstanceRef = useRef<L.Map | null>(null);
@@ -80,8 +117,25 @@ export function MapView() {
         }).addTo(mapInstanceRef.current);
 
         indianStates.forEach(state => {
-            L.marker([state.lat, state.lng]).addTo(mapInstanceRef.current!)
-                .bindPopup(`<b>${state.name}</b>`);
+            const marker = L.marker([state.lat, state.lng]).addTo(mapInstanceRef.current!);
+            
+            const popup = L.popup({ minWidth: 200 }).setContent(createPopupContent(state.name, null, false));
+            marker.bindPopup(popup);
+
+            marker.on('click', async () => {
+                popup.setContent(createPopupContent(state.name, null, true));
+                popup.update();
+
+                try {
+                    const data = await getLocationData({ location: state.name });
+                    popup.setContent(createPopupContent(state.name, data, false));
+                    popup.update();
+                } catch (error) {
+                    console.error("Failed to get location data:", error);
+                    popup.setContent(`<h3 class="font-headline text-lg">${state.name}</h3><p class="text-destructive">Could not load data.</p>`);
+                    popup.update();
+                }
+            });
         });
 
         // Highlight a few key regions with crop images
@@ -118,7 +172,7 @@ export function MapView() {
           <Icons.map /> India Crop Cultivation
         </CardTitle>
         <CardDescription>
-          Highest produced and cultivating crops by region in India. Markers indicate all states and union territories.
+          Click on a state marker to see live weather, soil conditions, and crop suggestions.
         </CardDescription>
       </CardHeader>
       <CardContent>

@@ -7,3 +7,4 @@ import '@/ai/flows/chat.ts';
 import '@/ai/flows/weather-prediction.ts';
 import '@/ai/flows/tts.ts';
 import '@/ai/flows/soil-analysis.ts';
+import '@/ai/flows/location-data.ts';
