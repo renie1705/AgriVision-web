@@ -194,7 +194,7 @@ export function YieldPrediction() {
                     name="historicalCropYield"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Historical Yield (t/ha)</FormLabel>
+                        <FormLabel tooltip="Tonnes per hectare. A measure of land productivity.">Historical Yield (t/ha)</FormLabel>
                         <FormControl>
                           <Input type="number" step="0.1" {...field} />
                         </FormControl>

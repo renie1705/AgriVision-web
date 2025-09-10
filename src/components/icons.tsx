@@ -20,6 +20,7 @@ import {
   type LucideIcon,
   Globe,
   Mic,
+  Info,
 } from "lucide-react";
 
 export type Icon = LucideIcon;
@@ -44,4 +45,5 @@ export const Icons = {
   send: Send,
   mic: Mic,
   globe: Globe,
+  info: Info,
 };

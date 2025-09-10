@@ -14,6 +14,8 @@ import {
 
 import { cn } from "@/lib/utils"
 import { Label } from "@/components/ui/label"
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "./tooltip"
+import { Info } from "lucide-react"
 
 const Form = FormProvider
 
@@ -88,19 +90,37 @@ FormItem.displayName = "FormItem"
 
 const FormLabel = React.forwardRef<
   React.ElementRef<typeof LabelPrimitive.Root>,
-  React.ComponentPropsWithoutRef<typeof LabelPrimitive.Root>
->(({ className, ...props }, ref) => {
-  const { error, formItemId } = useFormField()
+  React.ComponentPropsWithoutRef<typeof LabelPrimitive.Root> & {
+    tooltip?: string;
+  }
+>(({ className, tooltip, children, ...props }, ref) => {
+  const { error, formItemId } = useFormField();
 
-  return (
+  const labelContent = (
     <Label
       ref={ref}
-      className={cn(error && "text-destructive", className)}
+      className={cn(error && "text-destructive", "flex items-center gap-1.5", className)}
       htmlFor={formItemId}
       {...props}
-    />
-  )
-})
+    >
+      {children}
+      {tooltip && (
+        <TooltipProvider>
+            <Tooltip delayDuration={0}>
+                <TooltipTrigger type="button">
+                    <Info className="h-3.5 w-3.5 text-muted-foreground" />
+                </TooltipTrigger>
+                <TooltipContent>
+                    <p>{tooltip}</p>
+                </TooltipContent>
+            </Tooltip>
+        </TooltipProvider>
+      )}
+    </Label>
+  );
+
+  return labelContent;
+});
 FormLabel.displayName = "FormLabel"
 
 const FormControl = React.forwardRef<
