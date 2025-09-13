@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useRef, useEffect } from 'react';
@@ -128,7 +129,8 @@ export function AiBot() {
 
     try {
       const responseText = await chat({ history: [...messages, userMessage] });
-      const { audioDataUri } = await textToSpeech(responseText);
+      const audioResponse = await textToSpeech(responseText);
+      const audioDataUri = audioResponse?.audioDataUri;
       setMessages(prev => [...prev, { role: 'model', content: responseText, audioDataUri }]);
     } catch (error) {
       setMessages(prev => [
