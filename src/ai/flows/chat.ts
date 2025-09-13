@@ -1,4 +1,6 @@
 
+'use server';
+
 /**
  * @fileOverview A conversational AI flow for an agricultural assistant.
  *
@@ -26,14 +28,25 @@ Be friendly and conversational.
 IMPORTANT: You must detect the language of the user's question from the history and respond in the same language.
 `;
 
+const chatFlow = ai.defineFlow(
+  {
+    name: 'chatFlow',
+    inputSchema: ChatInputSchema,
+    outputSchema: z.string(),
+  },
+  async (input) => {
+    const {history} = input;
+
+    const response = await ai.generate({
+      model: 'googleai/gemini-2.5-flash',
+      prompt: AgAssistantPrompt,
+      history: history,
+    });
+  
+    return response.text;
+  }
+)
+
 export async function chat(input: ChatInput): Promise<ChatOutput> {
-  const {history} = input;
-
-  const response = await ai.generate({
-    model: 'googleai/gemini-2.5-flash',
-    prompt: AgAssistantPrompt,
-    history: history,
-  });
-
-  return response.text;
+  return await chatFlow(input);
 }
