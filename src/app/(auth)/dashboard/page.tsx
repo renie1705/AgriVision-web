@@ -16,6 +16,7 @@ import { CropSuitability } from "@/components/crop-suitability";
 import type { CropSoilRecommendationsOutput } from "@/ai/flows/crop-soil-recommendations";
 import { ContactSupport } from "@/components/contact-support";
 import { CropPredictionTN } from "@/components/crop-prediction-tn";
+import { MarketPriceTracker } from "@/components/market-price-tracker";
 
 
 export default function DashboardPage() {
@@ -79,11 +80,14 @@ export default function DashboardPage() {
               <CropSuitability onRecommendations={setCropRecommendations} />
               <DataVisualization cropRecommendations={cropRecommendations} />
             </div>
-             <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-start">
-                <PlantHealth />
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-start">
+                <MarketPriceTracker />
                 <CropPredictionTN />
             </div>
-            <ExpertSuggestions />
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-start">
+                <PlantHealth />
+                <ExpertSuggestions />
+            </div>
             <div className="grid grid-cols-1 gap-8">
               <MapViewLoader locations={cropRecommendations?.map(r => r.location)} />
               <ContactSupport />

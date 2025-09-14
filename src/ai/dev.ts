@@ -10,4 +10,5 @@ import '@/ai/flows/expert-suggestions.ts';
 import '@/ai/flows/plant-diagnosis.ts';
 import '@/ai/flows/crop-soil-recommendations.ts';
 import '@/ai/flows/crop-prediction-tn.ts';
+import '@/ai/flows/market-price.ts';
 import '@/lib/schemas/chat.ts';

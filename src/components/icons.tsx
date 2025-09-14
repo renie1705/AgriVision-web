@@ -27,6 +27,9 @@ import {
   Mail,
   BookText,
   PanelRight,
+  TrendingUp,
+  TrendingDown,
+  Minus,
 } from "lucide-react";
 
 export type Icon = LucideIcon;
@@ -58,4 +61,7 @@ export const Icons = {
   mail: Mail,
   bookText: BookText,
   panelRight: PanelRight,
+  trendingUp: TrendingUp,
+  trendingDown: TrendingDown,
+  minus: Minus,
 };

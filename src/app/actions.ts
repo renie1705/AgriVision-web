@@ -8,6 +8,7 @@ import { getExpertSuggestions as getExpertSuggestionsFlow } from "@/ai/flows/exp
 import { analyzePlantHealth as analyzePlantHealthFlow, PlantHealthInput } from "@/ai/flows/plant-diagnosis";
 import { getCropSoilRecommendations as getCropSoilRecommendationsFlow, CropSoilRecommendationsInput } from "@/ai/flows/crop-soil-recommendations";
 import { predictCropInTamilNadu as predictCropInTamilNaduFlow } from "@/ai/flows/crop-prediction-tn";
+import { getMarketPrice as getMarketPriceFlow, MarketPriceInput } from "@/ai/flows/market-price";
 import { z } from "zod";
 import { LocationDataInputSchema, type LocationDataInput } from "@/lib/schemas/location-data";
 import { CropPredictionInput, CropPredictionInputSchema } from "@/lib/schemas/crop-prediction";
@@ -70,4 +71,18 @@ export async function predictCropInTamilNadu(input: CropPredictionInput) {
         throw new Error(`Invalid input: ${errorMessages}`);
     }
     return await predictCropInTamilNaduFlow(parsedInput.data);
+}
+
+const marketPriceSchema = z.object({
+    cropName: z.string().min(1, "Crop name is required"),
+    location: z.string().min(1, "Location is required"),
+});
+
+export async function getMarketPrice(input: MarketPriceInput) {
+    const parsedInput = marketPriceSchema.safeParse(input);
+    if (!parsedInput.success) {
+        const errorMessages = parsedInput.error.errors.map(e => `${e.path.join('.')}: ${e.message}`).join(', ');
+        throw new Error(`Invalid input: ${errorMessages}`);
+    }
+    return await getMarketPriceFlow(parsedInput.data);
 }
