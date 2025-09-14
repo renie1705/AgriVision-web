@@ -20,23 +20,34 @@ export function ExpertSuggestions() {
     const [api, setApi] = useState<CarouselApi>()
     const [current, setCurrent] = useState(0)
 
-    const fetchSuggestions = useCallback(async () => {
+    const fetchSuggestions = useCallback(async (retries = 3) => {
         setLoading(true);
         setError(null);
         try {
             const result = await getExpertSuggestions();
             setSuggestions(result);
-        } catch (err) {
-            console.error("Failed to fetch expert suggestions:", err);
-            setError("Could not load suggestions. The AI model may be busy. Please try again.");
+        } catch (err: any) {
+            if (retries > 0) {
+                console.warn(`Failed to fetch suggestions, retrying... (${retries} retries left)`);
+                // Wait for a short moment before retrying
+                await new Promise(res => setTimeout(res, 1000));
+                fetchSuggestions(retries - 1);
+            } else {
+                console.error("Failed to fetch expert suggestions:", err);
+                setError("Could not load suggestions. The AI model may be busy. Please try again.");
+                setLoading(false);
+            }
         } finally {
-            setLoading(false);
+            // Only stop loading if we are not in a retry loop that succeeded
+            if (retries === 0 || !suggestions) {
+                 setLoading(false);
+            }
         }
-    }, []);
+    }, [suggestions]);
 
     useEffect(() => {
         fetchSuggestions();
-    }, [fetchSuggestions]);
+    }, []);
 
     useEffect(() => {
         if (!api) {
@@ -92,7 +103,7 @@ export function ExpertSuggestions() {
                         <AlertTitle>Error</AlertTitle>
                         <AlertDescription>{error}</AlertDescription>
                     </Alert>
-                    <Button onClick={fetchSuggestions} className="mt-4">Retry</Button>
+                    <Button onClick={() => fetchSuggestions()} className="mt-4">Retry</Button>
                 </CardContent>
             </Card>
         )
