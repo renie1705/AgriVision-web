@@ -10,11 +10,12 @@ import { getCropSoilRecommendations as getCropSoilRecommendationsFlow, CropSoilR
 import { predictCropInTamilNadu as predictCropInTamilNaduFlow } from "@/ai/flows/crop-prediction-tn";
 import { getMarketPrice as getMarketPriceFlow, MarketPriceInput } from "@/ai/flows/market-price";
 import { getPersonalizedInsights as getPersonalizedInsightsFlow, PersonalizedInsightsInput } from "@/ai/flows/personalized-insights";
-import { recommendCrop as recommendCropFlow, WhatToGrowInput } from "@/ai/flows/what-to-grow";
+import { recommendCrop as recommendCropFlow } from "@/ai/flows/what-to-grow";
 import { z } from "zod";
 import { LocationDataInputSchema, type LocationDataInput } from "@/lib/schemas/location-data";
 import { CropPredictionInput, CropPredictionInputSchema } from "@/lib/schemas/crop-prediction";
 import { type ChatInput, ChatInputSchema } from "@/lib/schemas/chat";
+import { type WhatToGrowInput, WhatToGrowInputSchema } from "@/lib/schemas/what-to-grow";
 
 export async function chat(input: ChatInput) {
     const parsedInput = ChatInputSchema.safeParse(input);
@@ -102,18 +103,8 @@ export async function getPersonalizedInsights(input: PersonalizedInsightsInput) 
     return await getPersonalizedInsightsFlow(parsedInput.data);
 }
 
-const whatToGrowSchema = z.object({
-    nitrogen: z.number(),
-    phosphorus: z.number(),
-    potassium: z.number(),
-    temperature: z.number(),
-    humidity: z.number(),
-    ph: z.number(),
-    rainfall: z.number(),
-});
-
 export async function recommendCrop(input: WhatToGrowInput) {
-    const parsedInput = whatToGrowSchema.safeParse(input);
+    const parsedInput = WhatToGrowInputSchema.safeParse(input);
     if (!parsedInput.success) {
         const errorMessages = parsedInput.error.errors.map(e => `${e.path.join('.')}: ${e.message}`).join(', ');
         throw new Error(`Invalid input: ${errorMessages}`);
