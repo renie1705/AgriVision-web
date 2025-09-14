@@ -27,6 +27,29 @@ const features = [
   },
 ];
 
+const stakeholders = [
+    {
+        icon: <Icons.logo className="w-8 h-8 text-primary" />,
+        title: 'Farmers',
+        description: 'Small and marginal farmers empowered with data-driven decisions.'
+    },
+    {
+        icon: <Icons.bookText className="w-8 h-8 text-primary" />,
+        title: 'Extension Officers',
+        description: 'Providing agricultural extension officers with advanced tools and insights.'
+    },
+    {
+        icon: <Icons.globe className="w-8 h-8 text-primary" />,
+        title: 'Government & NGOs',
+        description: 'Supporting government departments, NGOs, and cooperatives in their missions.'
+    },
+    {
+        icon: <Icons.bot className="w-8 h-8 text-primary" />,
+        title: 'Agri-tech Startups',
+        description: 'Enabling innovation for agri-tech startups and entrepreneurs.'
+    }
+];
+
 export function LandingPage() {
   return (
     <div className="flex flex-col min-h-screen bg-background">
@@ -77,6 +100,31 @@ export function LandingPage() {
                    </div>
                   <h3 className="text-xl font-headline font-bold mb-2">{feature.title}</h3>
                   <p className="text-muted-foreground">{feature.description}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* Stakeholders Section */}
+        <section className="py-12 md:py-24 bg-muted/50">
+          <div className="container mx-auto px-4 md:px-6">
+            <div className="text-center mb-12">
+              <h2 className="text-3xl md:text-4xl font-headline font-bold">
+                Who We Serve
+              </h2>
+              <p className="text-muted-foreground mt-2 max-w-2xl mx-auto">
+                Our platform is designed to benefit a wide range of stakeholders in the agricultural ecosystem.
+              </p>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+              {stakeholders.map((stakeholder, index) => (
+                <div key={index} className="bg-card p-6 rounded-lg shadow-md flex flex-col items-center text-center">
+                   <div className="bg-primary/10 p-4 rounded-full mb-4">
+                     {stakeholder.icon}
+                   </div>
+                  <h3 className="text-xl font-headline font-bold mb-2">{stakeholder.title}</h3>
+                  <p className="text-muted-foreground text-sm">{stakeholder.description}</p>
                 </div>
               ))}
             </div>
