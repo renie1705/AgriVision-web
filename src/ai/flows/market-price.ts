@@ -19,12 +19,18 @@ const MarketPriceInputSchema = z.object({
 export type MarketPriceInput = z.infer<typeof MarketPriceInputSchema>;
 
 
+const PriceHistoryPointSchema = z.object({
+    date: z.string().describe('The date for the price point, in "MMM YYYY" format (e.g., "Jan 2023").'),
+    price: z.number().describe('The market price per quintal on that date.'),
+});
+
 const MarketPriceOutputSchema = z.object({
     cropName: z.string().describe('The name of the crop.'),
     location: z.string().describe('The market location where the price was checked.'),
     price: z.string().describe('The current market price per quintal (e.g., "₹2,150").'),
     trend: z.enum(['up', 'down', 'stable']).describe('The recent price trend.'),
     analysis: z.string().describe('A brief analysis of the market price and trend.'),
+    priceHistory: z.array(PriceHistoryPointSchema).describe('An array of the last 6 months of price data for the trend chart.'),
 });
 export type MarketPriceOutput = z.infer<typeof MarketPriceOutputSchema>;
 
@@ -52,7 +58,9 @@ const marketPriceFlow = ai.defineFlow(
 
             Also, analyze the recent trend (is the price going up, down, or is it stable?) and provide a brief, one-sentence analysis of the current market situation for that crop.
 
-            Return the data in the specified JSON format.`,
+            Finally, provide a list of the last 6 months of historical price data for a trend chart. The date should be in "MMM YYYY" format.
+
+            Return all data in the specified JSON format.`,
         });
 
         const {output} = await prompt(input);

@@ -28,6 +28,8 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import type { MarketPriceOutput } from '@/ai/flows/market-price';
 import { cn } from '@/lib/utils';
+import { LineChart, Line, XAxis, YAxis, CartesianGrid, Legend } from 'recharts';
+import { ChartContainer, ChartTooltip, ChartTooltipContent } from './ui/chart';
 
 const formSchema = z.object({
   cropName: z.string().min(1, 'Crop name is required'),
@@ -82,6 +84,7 @@ export function MarketPriceTracker() {
     <div className="space-y-4 mt-6">
       <Skeleton className="h-10 w-1/2" />
       <Skeleton className="h-4 w-full" />
+      <Skeleton className="h-48 w-full" />
     </div>
   );
 
@@ -92,7 +95,7 @@ export function MarketPriceTracker() {
           <Icons.chart className="text-primary" /> Market Price Tracker
         </CardTitle>
         <CardDescription>
-          Get the latest AI-analyzed market prices for crops in India.
+          Get the latest AI-analyzed market prices and trends for crops in India.
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -149,7 +152,7 @@ export function MarketPriceTracker() {
             </div>
           )}
           {result && (
-             <div className="space-y-3">
+             <div className="space-y-4">
                <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-2">
                  <div>
                     <p className="text-sm text-muted-foreground">{result.cropName} in {result.location}</p>
@@ -169,6 +172,23 @@ export function MarketPriceTracker() {
                     <h4 className="font-semibold">Analysis</h4>
                     <p className="text-muted-foreground text-sm">{result.analysis}</p>
                 </div>
+                {result.priceHistory && result.priceHistory.length > 0 && (
+                  <div>
+                    <h4 className="font-semibold mb-2">Price History (Last 6 Months)</h4>
+                     <ChartContainer config={{}} className="h-[200px] w-full">
+                      <LineChart data={result.priceHistory} margin={{ top: 5, right: 20, left: -10, bottom: 5 }}>
+                        <CartesianGrid strokeDasharray="3 3" />
+                        <XAxis dataKey="date" />
+                        <YAxis />
+                        <ChartTooltip
+                          content={<ChartTooltipContent indicator="line" />}
+                        />
+                        <Legend />
+                        <Line type="monotone" dataKey="price" stroke="hsl(var(--primary))" name="Price (₹)" activeDot={{ r: 8 }} />
+                      </LineChart>
+                    </ChartContainer>
+                  </div>
+                )}
              </div>
           )}
         </div>
