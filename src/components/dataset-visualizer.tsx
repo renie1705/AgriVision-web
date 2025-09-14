@@ -94,6 +94,8 @@ export function DatasetVisualizer() {
     if (!data || !categoryKey || numericKeys.length < 1) return [];
     
     const numericKey = numericKeys.find(k => k.toLowerCase().includes('rain')) || numericKeys[0];
+    if (!numericKey) return [];
+
 
     const aggregation: { [key: string]: { sum: number, count: number } } = {};
 
