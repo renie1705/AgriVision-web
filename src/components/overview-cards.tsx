@@ -69,7 +69,7 @@ export function OverviewCards() {
       setData(overviewData);
     } catch (err) {
       console.error("Failed to fetch overview data:", err);
-      setError("The AI model is currently overloaded. Please try again in a moment.");
+      setError("The AI model is currently busy. Please try again in a moment.");
       setData(null);
     } finally {
       setLoading(false);
