@@ -1,6 +1,4 @@
 
-'use server';
-
 import {z} from 'genkit';
 
 export const ChatInputSchema = z.object({
