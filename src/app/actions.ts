@@ -1,7 +1,7 @@
 
 'use server';
 
-import { chat as chatFlow, ChatInput } from "@/ai/flows/chat";
+import { chat as chatFlow } from "@/ai/flows/chat";
 import { textToSpeech as textToSpeechFlow, TextToSpeechInput } from "@/ai/flows/tts";
 import { getLocationData as getLocationDataFlow } from "@/ai/flows/location-data";
 import { getExpertSuggestions as getExpertSuggestionsFlow } from "@/ai/flows/expert-suggestions";
@@ -11,9 +11,14 @@ import { predictCropInTamilNadu as predictCropInTamilNaduFlow } from "@/ai/flows
 import { z } from "zod";
 import { LocationDataInputSchema, type LocationDataInput } from "@/lib/schemas/location-data";
 import { CropPredictionInput, CropPredictionInputSchema } from "@/lib/schemas/crop-prediction";
+import { type ChatInput, ChatInputSchema } from "@/lib/schemas/chat";
 
 export async function chat(input: ChatInput) {
-    return await chatFlow(input);
+    const parsedInput = ChatInputSchema.safeParse(input);
+    if (!parsedInput.success) {
+        throw new Error("Invalid input for chat");
+    }
+    return await chatFlow(parsedInput.data);
 }
 
 export async function textToSpeech(input: TextToSpeechInput) {

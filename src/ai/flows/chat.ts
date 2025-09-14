@@ -11,14 +11,8 @@
 
 import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
+import { type ChatInput, ChatInputSchema } from '@/lib/schemas/chat';
 
-export const ChatInputSchema = z.object({
-  history: z.array(z.object({
-    role: z.enum(['user', 'model']),
-    content: z.string(),
-  })),
-});
-export type ChatInput = z.infer<typeof ChatInputSchema>;
 export type ChatOutput = string;
 
 const AgAssistantPrompt = `You are AgriBot, an expert AI assistant for farmers.
