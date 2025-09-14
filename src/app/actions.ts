@@ -10,12 +10,10 @@ import { getCropSoilRecommendations as getCropSoilRecommendationsFlow, CropSoilR
 import { predictCropInTamilNadu as predictCropInTamilNaduFlow } from "@/ai/flows/crop-prediction-tn";
 import { getMarketPrice as getMarketPriceFlow, MarketPriceInput } from "@/ai/flows/market-price";
 import { getPersonalizedInsights as getPersonalizedInsightsFlow, PersonalizedInsightsInput } from "@/ai/flows/personalized-insights";
-import { recommendCrop as recommendCropFlow } from "@/ai/flows/what-to-grow";
 import { z } from "zod";
 import { LocationDataInputSchema, type LocationDataInput } from "@/lib/schemas/location-data";
 import { CropPredictionInput, CropPredictionInputSchema } from "@/lib/schemas/crop-prediction";
 import { type ChatInput, ChatInputSchema } from "@/lib/schemas/chat";
-import { WhatToGrowInput, WhatToGrowInputSchema } from "@/lib/schemas/what-to-grow";
 
 
 export async function chat(input: ChatInput) {
@@ -102,13 +100,4 @@ export async function getPersonalizedInsights(input: PersonalizedInsightsInput) 
         throw new Error("Invalid input");
     }
     return await getPersonalizedInsightsFlow(parsedInput.data);
-}
-
-export async function recommendCrop(input: WhatToGrowInput) {
-    const parsedInput = WhatToGrowInputSchema.safeParse(input);
-    if (!parsedInput.success) {
-        const errorMessages = parsedInput.error.errors.map(e => `${e.path.join('.')}: ${e.message}`).join(', ');
-        throw new Error(`Invalid input: ${errorMessages}`);
-    }
-    return await recommendCropFlow(parsedInput.data);
 }

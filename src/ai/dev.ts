@@ -12,4 +12,3 @@ import '@/ai/flows/crop-soil-recommendations.ts';
 import '@/ai/flows/crop-prediction-tn.ts';
 import '@/ai-flows/market-price.ts';
 import '@/lib/schemas/chat.ts';
-import '@/ai/flows/what-to-grow.ts';
