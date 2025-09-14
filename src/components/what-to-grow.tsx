@@ -26,7 +26,7 @@ import { Button } from '@/components/ui/button';
 import { Icons } from '@/components/icons';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
-import type { WhatToGrowOutput } from '@/lib/schemas/what-to-grow';
+import type { WhatToGrowOutput } from '@/ai/flows/what-to-grow';
 import { Badge } from './ui/badge';
 
 const formSchema = z.object({

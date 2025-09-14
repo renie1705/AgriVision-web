@@ -5,10 +5,30 @@
  * @fileOverview Recommends a crop based on specific environmental factors.
  *
  * - recommendCrop - A function that returns a crop recommendation.
+ * - WhatToGrowInput - The input type for the recommendCrop function.
+ * - WhatToGrowOutput - The return type for the recommendCrop function.
  */
 
 import {ai} from '@/ai/genkit';
-import { WhatToGrowInputSchema, WhatToGrowOutputSchema, type WhatToGrowInput, type WhatToGrowOutput } from '@/lib/schemas/what-to-grow';
+import {z} from 'zod';
+
+export const WhatToGrowInputSchema = z.object({
+    nitrogen: z.number().describe('The amount of Nitrogen in the soil in kg/ha.'),
+    phosphorus: z.number().describe('The amount of Phosphorus in the soil in kg/ha.'),
+    potassium: z.number().describe('The amount of Potassium in the soil in kg/ha.'),
+    temperature: z.number().describe('The average temperature in Celsius.'),
+    humidity: z.number().describe('The relative humidity in percent.'),
+    ph: z.number().describe('The pH value of the soil.'),
+    rainfall: z.number().describe('The average rainfall in mm per year.'),
+});
+export type WhatToGrowInput = z.infer<typeof WhatToGrowInputSchema>;
+
+
+export const WhatToGrowOutputSchema = z.object({
+    crop: z.string().describe('The recommended crop.'),
+    reasoning: z.string().describe('A brief explanation for the recommendation.'),
+});
+export type WhatToGrowOutput = z.infer<typeof WhatToGrowOutputSchema>;
 
 
 export async function recommendCrop(input: WhatToGrowInput): Promise<WhatToGrowOutput> {
@@ -45,4 +65,3 @@ const whatToGrowFlow = ai.defineFlow(
         return output!;
     }
 );
-
