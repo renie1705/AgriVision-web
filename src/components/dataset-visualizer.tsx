@@ -199,10 +199,10 @@ export function DatasetVisualizer() {
                         <ZAxis dataKey={scatterData.categoryKey} name={scatterData.categoryKey} />
                         <RechartsTooltip cursor={{ strokeDasharray: '3 3' }} />
                         <Legend />
-                        {Array.from(new Set(data.map(d => d[scatterData.categoryKey]))).map((category, i) => (
+                        {Array.from(new Set(data.map(d => d[scatterData.categoryKey]))).filter(c => c).map((category, i) => (
                            <Scatter 
-                            key={category} 
-                            name={category} 
+                            key={String(category)} 
+                            name={String(category)} 
                             data={data.filter(d => d[scatterData.categoryKey] === category)} 
                             fill={colorPalette[i % colorPalette.length]} />
                         ))}
