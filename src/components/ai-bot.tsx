@@ -18,6 +18,7 @@ import { chat, textToSpeech } from '@/app/actions';
 import { cn } from '@/lib/utils';
 import { Avatar, AvatarFallback, AvatarImage } from './ui/avatar';
 import { useToast } from '@/hooks/use-toast';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './ui/select';
 
 type Message = {
   role: 'user' | 'model';
@@ -33,12 +34,26 @@ declare global {
   }
 }
 
+const supportedLanguages = [
+    { value: 'en-US', label: 'English (US)' },
+    { value: 'hi-IN', label: 'हिंदी (Hindi)' },
+    { value: 'bn-IN', label: 'বাংলা (Bengali)' },
+    { value: 'te-IN', label: 'తెలుగు (Telugu)' },
+    { value: 'mr-IN', label: 'मराठी (Marathi)' },
+    { value: 'ta-IN', label: 'தமிழ் (Tamil)' },
+    { value: 'gu-IN', label: 'ગુજરાતી (Gujarati)' },
+    { value: 'kn-IN', label: 'ಕನ್ನಡ (Kannada)' },
+    { value: 'ml-IN', label: 'മലയാളം (Malayalam)' },
+    { value: 'pa-IN', label: 'ਪੰਜਾਬੀ (Punjabi)' },
+];
+
 export function AiBot() {
   const [isOpen, setIsOpen] = useState(false);
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [isRecording, setIsRecording] = useState(false);
+  const [selectedLang, setSelectedLang] = useState('en-US');
   const scrollAreaRef = useRef<HTMLDivElement>(null);
   const recognitionRef = useRef<any>(null);
   const { toast } = useToast();
@@ -58,7 +73,7 @@ export function AiBot() {
     if (SpeechRecognition) {
       recognitionRef.current = new SpeechRecognition();
       recognitionRef.current.continuous = false;
-      recognitionRef.current.lang = 'en-US';
+      recognitionRef.current.lang = selectedLang;
       recognitionRef.current.interimResults = false;
 
       recognitionRef.current.onstart = () => {
@@ -87,7 +102,7 @@ export function AiBot() {
         });
       };
     }
-  }, [toast]);
+  }, [toast, selectedLang]);
 
   const handleToggle = () => {
     setIsOpen(prev => !prev);
@@ -113,6 +128,7 @@ export function AiBot() {
     if (isRecording) {
       recognitionRef.current.stop();
     } else {
+      recognitionRef.current.lang = selectedLang;
       recognitionRef.current.start();
     }
   };
@@ -160,20 +176,34 @@ export function AiBot() {
 
       {isOpen && (
         <div className="fixed bottom-24 right-6 z-50">
-          <Card className="w-[350px] h-[500px] flex flex-col shadow-2xl">
-            <CardHeader className="flex flex-row items-center gap-3">
-              <Avatar>
-                <AvatarFallback>A</AvatarFallback>
-                <AvatarImage>
-                  <Icons.bot className="p-1 text-primary" />
-                </AvatarImage>
-              </Avatar>
-              <div>
-                <CardTitle className="font-headline text-xl">
-                  AgriBot
-                </CardTitle>
-                <CardDescription>Your AI Farming Assistant</CardDescription>
-              </div>
+          <Card className="w-[400px] h-[550px] flex flex-col shadow-2xl">
+            <CardHeader>
+                <div className="flex flex-row items-center gap-3">
+                    <Avatar>
+                        <AvatarFallback>A</AvatarFallback>
+                        <AvatarImage>
+                        <Icons.bot className="p-1 text-primary" />
+                        </AvatarImage>
+                    </Avatar>
+                    <div>
+                        <CardTitle className="font-headline text-xl">
+                        AgriBot
+                        </CardTitle>
+                        <CardDescription>Your AI Farming Assistant</CardDescription>
+                    </div>
+                </div>
+                <div className="pt-2">
+                    <Select value={selectedLang} onValueChange={setSelectedLang}>
+                        <SelectTrigger className="w-full">
+                            <SelectValue placeholder="Select a language" />
+                        </SelectTrigger>
+                        <SelectContent>
+                            {supportedLanguages.map(lang => (
+                                <SelectItem key={lang.value} value={lang.value}>{lang.label}</SelectItem>
+                            ))}
+                        </SelectContent>
+                    </Select>
+                </div>
             </CardHeader>
             <CardContent className="flex-1 overflow-hidden">
               <ScrollArea className="h-full" ref={scrollAreaRef}>
