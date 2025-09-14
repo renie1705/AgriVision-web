@@ -9,6 +9,7 @@ import { analyzePlantHealth as analyzePlantHealthFlow, PlantHealthInput } from "
 import { getCropSoilRecommendations as getCropSoilRecommendationsFlow, CropSoilRecommendationsInput } from "@/ai/flows/crop-soil-recommendations";
 import { predictCropInTamilNadu as predictCropInTamilNaduFlow } from "@/ai/flows/crop-prediction-tn";
 import { getMarketPrice as getMarketPriceFlow, MarketPriceInput } from "@/ai/flows/market-price";
+import { getPersonalizedInsights as getPersonalizedInsightsFlow, PersonalizedInsightsInput } from "@/ai/flows/personalized-insights";
 import { z } from "zod";
 import { LocationDataInputSchema, type LocationDataInput } from "@/lib/schemas/location-data";
 import { CropPredictionInput, CropPredictionInputSchema } from "@/lib/schemas/crop-prediction";
@@ -85,4 +86,17 @@ export async function getMarketPrice(input: MarketPriceInput) {
         throw new Error(`Invalid input: ${errorMessages}`);
     }
     return await getMarketPriceFlow(parsedInput.data);
+}
+
+
+const personalizedInsightsSchema = z.object({
+    dataSample: z.string().min(1, "Data sample is required"),
+});
+
+export async function getPersonalizedInsights(input: PersonalizedInsightsInput) {
+    const parsedInput = personalizedInsightsSchema.safeParse(input);
+    if (!parsedInput.success) {
+        throw new Error("Invalid input");
+    }
+    return await getPersonalizedInsightsFlow(parsedInput.data);
 }
