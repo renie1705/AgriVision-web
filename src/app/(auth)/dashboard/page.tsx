@@ -18,6 +18,7 @@ import { ContactSupport } from "@/components/contact-support";
 import { CropPredictionTN } from "@/components/crop-prediction-tn";
 import { MarketPriceTracker } from "@/components/market-price-tracker";
 import { PersonalizedInsights } from "@/components/personalized-insights";
+import { WhatToGrow } from "@/components/what-to-grow";
 
 
 export default function DashboardPage() {
@@ -78,7 +79,7 @@ export default function DashboardPage() {
           <div className="grid gap-8">
             <OverviewCards />
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-start">
-              <CropSuitability onRecommendations={setCropRecommendations} />
+              <WhatToGrow />
               <DataVisualization cropRecommendations={cropRecommendations} />
             </div>
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-start">
