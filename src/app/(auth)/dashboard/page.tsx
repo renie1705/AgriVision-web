@@ -17,7 +17,6 @@ import type { CropSoilRecommendationsOutput } from "@/ai/flows/crop-soil-recomme
 import { ContactSupport } from "@/components/contact-support";
 import { CropPredictionTN } from "@/components/crop-prediction-tn";
 import { MarketPriceTracker } from "@/components/market-price-tracker";
-import { PersonalizedInsights } from "@/components/personalized-insights";
 
 
 export default function DashboardPage() {
@@ -87,7 +86,6 @@ export default function DashboardPage() {
             </div>
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-start">
                 <PlantHealth />
-                <PersonalizedInsights />
             </div>
             <div className="grid grid-cols-1 gap-8">
                 <ExpertSuggestions />

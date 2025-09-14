@@ -2,7 +2,6 @@
 import { config } from 'dotenv';
 config();
 
-import '@/ai/flows/personalized-insights.ts';
 import '@/ai/flows/chat.ts';
 import '@/ai/flows/tts.ts';
 import '@/ai/flows/location-data.ts';
