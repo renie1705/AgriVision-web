@@ -19,13 +19,16 @@ import { Alert, AlertDescription, AlertTitle } from './ui/alert';
 import { Badge } from './ui/badge';
 import Image from 'next/image';
 import { Skeleton } from './ui/skeleton';
+import { useToast } from '@/hooks/use-toast';
 
 export function PlantHealth() {
   const [analysis, setAnalysis] = useState<PlantHealthOutput | null>(null);
   const [isLoading, setIsLoading] = useState(false);
+  const [isPasting, setIsPasting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [previewImage, setPreviewImage] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const { toast } = useToast();
 
   const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
@@ -39,6 +42,48 @@ export function PlantHealth() {
       reader.readAsDataURL(file);
     }
   };
+
+  const handlePasteClick = async () => {
+    setIsPasting(true);
+    setError(null);
+    try {
+        const permission = await navigator.permissions.query({ name: 'clipboard-read' as PermissionName });
+        if (permission.state === 'denied') {
+            toast({
+                title: 'Clipboard Access Denied',
+                description: "Please grant access for this website to read from the clipboard in your browser settings.",
+                variant: 'destructive',
+            });
+            return;
+        }
+
+        const clipboardItems = await navigator.clipboard.read();
+        const imageItem = clipboardItems.find(item => item.types.some(type => type.startsWith('image/')));
+
+        if (imageItem) {
+            const imageType = imageItem.types.find(type => type.startsWith('image/'))!;
+            const blob = await imageItem.getType(imageType);
+            const reader = new FileReader();
+            reader.onloadend = () => {
+                setPreviewImage(reader.result as string);
+                setAnalysis(null);
+            };
+            reader.readAsDataURL(blob);
+        } else {
+            toast({
+                title: 'No Image in Clipboard',
+                description: "Couldn't find an image in your clipboard. Please copy an image first.",
+                variant: 'destructive',
+            });
+        }
+    } catch (err: any) {
+        console.error('Failed to read from clipboard:', err);
+        setError('Failed to read from clipboard. Please make sure you have granted permission.');
+    } finally {
+        setIsPasting(false);
+    }
+  };
+
 
   const handleAnalyzeClick = async () => {
     if (!previewImage) {
@@ -85,14 +130,23 @@ export function PlantHealth() {
            <div className="flex flex-col items-center justify-center border-2 border-dashed border-muted-foreground/50 rounded-lg p-8 text-center h-48">
             <Icons.upload className="h-10 w-10 text-muted-foreground" />
              <p className="mt-4 text-sm text-muted-foreground">
-               Upload a photo to begin
+               Upload a photo or paste an image to begin
              </p>
-             <Button
-               className="mt-4"
-               onClick={() => fileInputRef.current?.click()}
-             >
-               Choose Image
-             </Button>
+             <div className="flex gap-2 mt-4">
+                <Button
+                    onClick={() => fileInputRef.current?.click()}
+                    disabled={isPasting}
+                >
+                    Choose Image
+                </Button>
+                <Button
+                    variant="outline"
+                    onClick={handlePasteClick}
+                    disabled={isPasting}
+                >
+                    {isPasting ? <Icons.spinner className="animate-spin" /> : 'Paste Image'}
+                </Button>
+             </div>
              <Input
                type="file"
                ref={fileInputRef}
